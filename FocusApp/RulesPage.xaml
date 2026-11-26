@@ -1,0 +1,41 @@
+<?xml version="1.0" encoding="utf-8"?>
+<ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             x:Class="FocusApp.RulesPage"
+             Title="Pravidla">
+    <ScrollView>
+        <VerticalStackLayout Padding="16" Spacing="12">
+            <Label x:Name="StatusLabel" FontAttributes="Bold" />
+
+            <VerticalStackLayout x:Name="EditArea" Spacing="12">
+                <Label Text="Základní limit pro omezené aplikace (min / den)" />
+                <Entry x:Name="BaseEntry" Keyboard="Numeric" Unfocused="OnBaseChanged" Completed="OnBaseChanged" />
+
+                <BoxView HeightRequest="1" Color="Gray" Margin="0,8" />
+                <Label Text="Nové pravidlo" FontAttributes="Bold" />
+                <Picker x:Name="AppPicker" Title="Trénovací aplikace" ItemDisplayBinding="{Binding Name}" />
+                <Entry x:Name="TriggerEntry" Placeholder="Pokud ji dnes použiju alespoň (min)" Keyboard="Numeric" />
+                <Entry x:Name="RewardEntry" Placeholder="Přidat k limitu (min)" Keyboard="Numeric" />
+                <Button Text="Přidat pravidlo" Clicked="OnAddClicked" />
+
+                <BoxView HeightRequest="1" Color="Gray" Margin="0,8" />
+                <Label Text="Moje pravidla" FontAttributes="Bold" />
+                <CollectionView x:Name="RuleList" IsGrouped="True">
+                    <CollectionView.GroupHeaderTemplate>
+                        <DataTemplate>
+                            <Label Text="{Binding Name}" FontAttributes="Bold" Padding="0,10,0,2" />
+                        </DataTemplate>
+                    </CollectionView.GroupHeaderTemplate>
+                    <CollectionView.ItemTemplate>
+                        <DataTemplate>
+                            <Grid ColumnDefinitions="*,Auto" Padding="12,4,0,4">
+                                <Label Text="{Binding ShortText}" VerticalOptions="Center" />
+                                <Button Grid.Column="1" Text="Smazat" Clicked="OnDeleteClicked" />
+                            </Grid>
+                        </DataTemplate>
+                    </CollectionView.ItemTemplate>
+                </CollectionView>
+            </VerticalStackLayout>
+        </VerticalStackLayout>
+    </ScrollView>
+</ContentPage>

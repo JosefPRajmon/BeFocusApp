@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="utf-8"?>
+<ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             x:Class="FocusApp.MainPage"
+             Title="Dnes">
+    <Grid RowDefinitions="Auto,Auto,*">
+<Button x:Name="SettingsBtn" Text="Nastavení" Clicked="OnSettingsClicked" Margin="12,12,12,0" />
+        <StackLayout Grid.Row="1" IsVisible="False" x:Name="SettingStackLayout">
+                    <Button x:Name="UsageBtn" Text="1) Povolit přístup k využití aplikací"
+                Clicked="OnUsageClicked" IsVisible="False" Margin="12,12,12,0" />
+        <Button  Text="2) Zapnout blokování (Přístupnost)"
+                Clicked="OnAccessibilityClicked" Margin="12,6,12,0" />
+        </StackLayout>
+        <Button Text="Pravidla" Clicked="OnRulesClicked" />
+        <RefreshView Grid.Row="2" x:Name="Refresh" Refreshing="OnRefresh">
+            <CollectionView x:Name="List">
+                <CollectionView.ItemTemplate>
+                    <DataTemplate>
+                        <Grid Padding="12" ColumnDefinitions="*,Auto,Auto" ColumnSpacing="12">
+                            <Label Text="{Binding Name}" VerticalOptions="Center" LineBreakMode="TailTruncation" />
+                            <Label Grid.Column="1" Text="{Binding TimeText}" VerticalOptions="Center" />
+                            <Switch Grid.Column="2" IsToggled="{Binding Limited}" IsEnabled="{Binding CanEdit}" Toggled="OnBlockToggled" />
+                        </Grid>
+                    </DataTemplate>
+                </CollectionView.ItemTemplate>
+            </CollectionView>
+        </RefreshView>
+    </Grid>
+</ContentPage>
