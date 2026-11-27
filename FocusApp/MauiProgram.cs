@@ -1,4 +1,5 @@
-﻿using Microsoft.Extensions.Logging;
+﻿using Maui.InAppReviews;
+using Microsoft.Extensions.Logging;
 
 namespace FocusApp
 {
@@ -9,6 +10,7 @@ namespace FocusApp
             var builder = MauiApp.CreateBuilder();
             builder
                 .UseMauiApp<App>()
+                .UseInAppReviews()
                 .ConfigureFonts(fonts =>
                 {
                     fonts.AddFont("OpenSans-Regular.ttf", "OpenSansRegular");

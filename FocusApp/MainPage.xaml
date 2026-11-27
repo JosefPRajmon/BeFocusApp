@@ -1,25 +1,40 @@
 <?xml version="1.0" encoding="utf-8"?>
 <ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
              xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+              xmlns:loc="clr-namespace:FocusApp.Localization"
              x:Class="FocusApp.MainPage"
-             Title="Dnes">
-    <Grid RowDefinitions="Auto,Auto,*">
-<Button x:Name="SettingsBtn" Text="Nastavení" Clicked="OnSettingsClicked" Margin="12,12,12,0" />
+             Title="{loc:Translate Today}">
+    <Grid RowDefinitions="Auto,Auto,auto,*">
+        <Button x:Name="SettingsBtn" Text="{loc:Translate BtnPermision}" Clicked="OnSettingsClicked" Margin="12,12,12,0" />
         <StackLayout Grid.Row="1" IsVisible="False" x:Name="SettingStackLayout">
-                    <Button x:Name="UsageBtn" Text="1) Povolit přístup k využití aplikací"
+            <Button x:Name="UsageBtn" Text="{loc:Translate BtnUsagePermission}"
                 Clicked="OnUsageClicked" IsVisible="False" Margin="12,12,12,0" />
-        <Button  Text="2) Zapnout blokování (Přístupnost)"
+            <Button  Text="{loc:Translate BtnAccessibility}"
                 Clicked="OnAccessibilityClicked" Margin="12,6,12,0" />
+            <Button Text="{loc:Translate BtnRefresh}" Clicked="OnRefresh" Margin="12,6,12,0" />
         </StackLayout>
-        <Button Text="Pravidla" Clicked="OnRulesClicked" />
-        <RefreshView Grid.Row="2" x:Name="Refresh" Refreshing="OnRefresh">
-            <CollectionView x:Name="List">
+        <Button Text="{loc:Translate BtnRules}" Grid.Row="2" Clicked="OnRulesClicked" Margin="12,12,12,0" />
+        <RefreshView Grid.Row="3" x:Name="Refresh" Refreshing="OnRefresh">
+            <CollectionView x:Name="List" IsGrouped="True">
+                <CollectionView.GroupHeaderTemplate>
+                    <DataTemplate>
+                        <Grid Padding="12,16,12,4" ColumnDefinitions="*,Auto,Auto" ColumnSpacing="12">
+                            <Label Text="{Binding Name}" FontAttributes="Bold" FontSize="16" VerticalOptions="Center" />
+                            <Label Grid.Column="1" Text="{Binding TotalText}" VerticalOptions="Center" />
+                            <Switch Grid.Column="2" IsToggled="{Binding Limited}" IsEnabled="{Binding CanEdit}" Toggled="OnGroupToggled" />
+                        </Grid>
+                    </DataTemplate>
+                </CollectionView.GroupHeaderTemplate>
                 <CollectionView.ItemTemplate>
                     <DataTemplate>
-                        <Grid Padding="12" ColumnDefinitions="*,Auto,Auto" ColumnSpacing="12">
-                            <Label Text="{Binding Name}" VerticalOptions="Center" LineBreakMode="TailTruncation" />
-                            <Label Grid.Column="1" Text="{Binding TimeText}" VerticalOptions="Center" />
-                            <Switch Grid.Column="2" IsToggled="{Binding Limited}" IsEnabled="{Binding CanEdit}" Toggled="OnBlockToggled" />
+                        <Grid Padding="24,8,12,8" ColumnDefinitions="Auto,*,Auto,Auto" ColumnSpacing="12">
+                            <Grid.GestureRecognizers>
+                                <TapGestureRecognizer Tapped="OnAppTapped" />
+                            </Grid.GestureRecognizers>
+                            <Image Source="{Binding Icon}" WidthRequest="36" HeightRequest="36" VerticalOptions="Center" />
+                            <Label Grid.Column="1" Text="{Binding Name}" VerticalOptions="Center" LineBreakMode="TailTruncation" />
+                            <Label Grid.Column="2" Text="{Binding TimeText}" VerticalOptions="Center" />
+                            <Switch Grid.Column="3" IsToggled="{Binding Limited}" IsEnabled="{Binding CanEdit}" Toggled="OnBlockToggled" />
                         </Grid>
                     </DataTemplate>
                 </CollectionView.ItemTemplate>

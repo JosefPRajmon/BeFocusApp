@@ -1,3 +1,5 @@
 <Solution>
-  <Project Path="FocusApp/FocusApp.csproj" />
+  <Project Path="FocusApp/FocusApp.csproj">
+    <Deploy />
+  </Project>
 </Solution>

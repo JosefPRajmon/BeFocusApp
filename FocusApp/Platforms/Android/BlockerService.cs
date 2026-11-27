@@ -3,11 +3,12 @@ using Android.App;
 using Android.OS;
 using Android.Views.Accessibility;
 using Android.Widget;
+using FocusApp.Localization;
 using FocusApp.Services;
 
 namespace FocusApp.Platforms.Android;
 
-[Service(Label = "Focus blokátor",
+[Service(Label = "@string/service_label",
          Permission = "android.permission.BIND_ACCESSIBILITY_SERVICE",
          Exported = true)]
 [IntentFilter(new[] { "android.accessibilityservice.AccessibilityService" })]
@@ -29,7 +30,10 @@ public class BlockerService : AccessibilityService
         if (e == null || e.EventType != EventTypes.WindowStateChanged) return;
 
         var pkg = e.PackageName?.ToString();
-        if (string.IsNullOrEmpty(pkg) || pkg == PackageName || pkg == "com.android.systemui") return;
+        if (string.IsNullOrEmpty(pkg)) return;
+
+        // Klávesnice a systémové UI nesmí zrušit časovač otevřené aplikace
+        if (UsageService.IsOverlay(pkg)) return;
 
         _current = pkg;
         Evaluate(pkg);
@@ -38,16 +42,19 @@ public class BlockerService : AccessibilityService
     void Evaluate(string pkg)
     {
         CancelPending();
-        if (!AppPolicy.IsBlocked(pkg)) return;
 
-        var remaining = RuleEngine.Remaining(UsageService.ComputeTotals());
+        if (!UsageService.IsLimited(pkg)) return;
+        if (RuleStore.Load().Any(r => r.TriggerPackage == pkg)) return; // trénovací aplikace
+
+        var remaining = RuleEngine.Remaining(UsageService.ComputeTotals(), UsageService.IsLimited);
+        global::Android.Util.Log.Debug("Focus", $"pkg={pkg} remaining={remaining}");
+
         if (remaining <= TimeSpan.Zero)
         {
             Block();
             return;
         }
 
-        // Aplikace je otevřená a ještě má čas: vyhodnoť znovu, až limit vyprší
         _pending = new Java.Lang.Runnable(() =>
         {
             if (_current == pkg) Evaluate(pkg);
@@ -64,7 +71,7 @@ public class BlockerService : AccessibilityService
     void Block()
     {
         PerformGlobalAction(GlobalAction.Home);
-        Toast.MakeText(this, "Limit vyčerpán. Splň pravidla pro další čas.", ToastLength.Short)?.Show();
+        Toast.MakeText(this, Strings.Get("ToastLimitReached"), ToastLength.Short)?.Show();
     }
 
     public override void OnInterrupt() { }

@@ -12,13 +12,14 @@ public static class RuleEngine
         return earned;
     }
 
-    public static TimeSpan Remaining(IReadOnlyDictionary<string, long> totalsMs)
+    // isLimited rozhoduje platforma (výjimky, systémové aplikace...)
+    public static TimeSpan Remaining(IReadOnlyDictionary<string, long> totalsMs, Func<string, bool> isLimited)
     {
-        // Trénovací aplikace se do spotřeby nepočítají, i kdyby byly omylem zamčené
+        // Trénovací aplikace se do spotřeby nepočítají
         var triggers = RuleStore.Load().Select(r => r.TriggerPackage).ToHashSet();
-        var usedMs = AppPolicy.All()
-            .Where(p => !triggers.Contains(p))
-            .Sum(p => totalsMs.GetValueOrDefault(p));
+        var usedMs = totalsMs
+            .Where(kv => !triggers.Contains(kv.Key) && isLimited(kv.Key))
+            .Sum(kv => kv.Value);
 
         return TimeSpan.FromMinutes(EarnedMinutes(totalsMs)) - TimeSpan.FromMilliseconds(usedMs);
     }

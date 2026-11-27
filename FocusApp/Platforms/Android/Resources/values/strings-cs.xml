@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="service_label">Be Focus blokátor</string>
+    <string name="accessibility_description">Zjišťuje, která aplikace se otevřela, a vrátí tě na plochu, pokud jsi ji sám omezil. Nečte obsah obrazovky ani nic neodesílá.</string>
+</resources>
