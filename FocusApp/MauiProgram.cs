@@ -1,5 +1,5 @@
-﻿using Microsoft.Extensions.Logging;
-
+﻿using Maui.InAppReviews;
+using Microsoft.Extensions.Logging;
 namespace FocusApp
 {
     public static class MauiProgram
@@ -9,6 +9,7 @@ namespace FocusApp
             var builder = MauiApp.CreateBuilder();
             builder
                 .UseMauiApp<App>()
+                .UseInAppReviews()
                 .ConfigureFonts(fonts =>
                 {
                     fonts.AddFont("OpenSans-Regular.ttf", "OpenSansRegular");
@@ -16,6 +17,8 @@ namespace FocusApp
                 });
 #if ANDROID
             builder.Services.AddSingleton<FocusApp.Services.IUsageService, FocusApp.Platforms.Android.UsageService>();
+
+            builder.Services.AddSingleton<FocusApp.Services.INotificationService, FocusApp.Platforms.Android.StatusNotifier>();
 #endif
             builder.Services.AddTransient<MainPage>();
 #if DEBUG

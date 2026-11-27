@@ -1,3 +1,4 @@
+using FocusApp.Localization;
 using FocusApp.Models;
 using FocusApp.Services;
 
@@ -30,10 +31,10 @@ public partial class RulesPage : ContentPage
         EditArea.IsEnabled = !_locked;
 
         var text = _locked
-            ? $"🔒 Limit vyčerpán (jsi {(int)Math.Ceiling(-rem.TotalMinutes)} min přes). Nastavení jde měnit, až ti zase zbývá čas."
-            : $"Dnes zbývá: {(int)rem.TotalMinutes} min";
+            ? Strings.Get("LockedStatus", (int)Math.Ceiling(-rem.TotalMinutes))
+            : Strings.Get("RemainingToday", (int)rem.TotalMinutes);
         if (!_usage.IsAccessibilityEnabled())
-            text += "\n⚠ Blokování je vypnuté (Přístupnost)";
+            text += "\n" + Strings.Get("BlockingOffWarning");
         StatusLabel.Text = text;
     }
 
@@ -55,7 +56,7 @@ public partial class RulesPage : ContentPage
             || !int.TryParse(TriggerEntry.Text, out var trig) || trig <= 0
             || !int.TryParse(RewardEntry.Text, out var reward) || reward <= 0)
         {
-            await DisplayAlert("Chybí údaje", "Vyber aplikaci a zadej obě hodnoty (kladná čísla).", "OK");
+            await DisplayAlertAsync(Strings.Get("MissingDataTitle"), Strings.Get("MissingDataMessage"), Strings.Get("Ok"));
             return;
         }
 
