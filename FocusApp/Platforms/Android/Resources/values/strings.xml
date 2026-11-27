@@ -1,4 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="accessibility_description">Zjišťuje, která aplikace se otevřela, a vrátí tě na plochu, pokud jsi ji sám zablokoval. Nečte obsah obrazovky ani nic neodesílá.</string>
+    <string name="service_label">Be Focus blocker</string>
+    <string name="accessibility_description">Detects which app was opened and sends you back to the home screen if you have restricted it yourself. It does not read screen content and sends nothing anywhere.</string>
 </resources>

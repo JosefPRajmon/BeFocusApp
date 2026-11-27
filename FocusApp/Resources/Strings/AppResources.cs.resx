@@ -1,0 +1,261 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <!-- 
+    Microsoft ResX Schema 
+    
+    Version 2.0
+    
+    The primary goals of this format is to allow a simple XML format 
+    that is mostly human readable. The generation and parsing of the 
+    various data types are done through the TypeConverter classes 
+    associated with the data types.
+    
+    Example:
+    
+    ... ado.net/XML headers & schema ...
+    <resheader name="resmimetype">text/microsoft-resx</resheader>
+    <resheader name="version">2.0</resheader>
+    <resheader name="reader">System.Resources.ResXResourceReader, System.Windows.Forms, ...</resheader>
+    <resheader name="writer">System.Resources.ResXResourceWriter, System.Windows.Forms, ...</resheader>
+    <data name="Name1"><value>this is my long string</value><comment>this is a comment</comment></data>
+    <data name="Color1" type="System.Drawing.Color, System.Drawing">Blue</data>
+    <data name="Bitmap1" mimetype="application/x-microsoft.net.object.binary.base64">
+        <value>[base64 mime encoded serialized .NET Framework object]</value>
+    </data>
+    <data name="Icon1" type="System.Drawing.Icon, System.Drawing" mimetype="application/x-microsoft.net.object.bytearray.base64">
+        <value>[base64 mime encoded string representing a byte array form of the .NET Framework object]</value>
+        <comment>This is a comment</comment>
+    </data>
+                
+    There are any number of "resheader" rows that contain simple 
+    name/value pairs.
+    
+    Each data row contains a name, and value. The row also contains a 
+    type or mimetype. Type corresponds to a .NET class that support 
+    text/value conversion through the TypeConverter architecture. 
+    Classes that don't support this are serialized and stored with the 
+    mimetype set.
+    
+    The mimetype is used for serialized objects, and tells the 
+    ResXResourceReader how to depersist the object. This is currently not 
+    extensible. For a given mimetype the value must be set accordingly:
+    
+    Note - application/x-microsoft.net.object.binary.base64 is the format 
+    that the ResXResourceWriter will generate, however the reader can 
+    read any of the formats listed below.
+    
+    mimetype: application/x-microsoft.net.object.binary.base64
+    value   : The object must be serialized with 
+            : System.Runtime.Serialization.Formatters.Binary.BinaryFormatter
+            : and then encoded with base64 encoding.
+    
+    mimetype: application/x-microsoft.net.object.soap.base64
+    value   : The object must be serialized with 
+            : System.Runtime.Serialization.Formatters.Soap.SoapFormatter
+            : and then encoded with base64 encoding.
+
+    mimetype: application/x-microsoft.net.object.bytearray.base64
+    value   : The object must be serialized into a byte array 
+            : using a System.ComponentModel.TypeConverter
+            : and then encoded with base64 encoding.
+    -->
+  <xsd:schema id="root" xmlns="" xmlns:xsd="http://www.w3.org/2001/XMLSchema" xmlns:msdata="urn:schemas-microsoft-com:xml-msdata">
+    <xsd:import namespace="http://www.w3.org/XML/1998/namespace" />
+    <xsd:element name="root" msdata:IsDataSet="true">
+      <xsd:complexType>
+        <xsd:choice maxOccurs="unbounded">
+          <xsd:element name="metadata">
+            <xsd:complexType>
+              <xsd:sequence>
+                <xsd:element name="value" type="xsd:string" minOccurs="0" />
+              </xsd:sequence>
+              <xsd:attribute name="name" use="required" type="xsd:string" />
+              <xsd:attribute name="type" type="xsd:string" />
+              <xsd:attribute name="mimetype" type="xsd:string" />
+              <xsd:attribute ref="xml:space" />
+            </xsd:complexType>
+          </xsd:element>
+          <xsd:element name="assembly">
+            <xsd:complexType>
+              <xsd:attribute name="alias" type="xsd:string" />
+              <xsd:attribute name="name" type="xsd:string" />
+            </xsd:complexType>
+          </xsd:element>
+          <xsd:element name="data">
+            <xsd:complexType>
+              <xsd:sequence>
+                <xsd:element name="value" type="xsd:string" minOccurs="0" msdata:Ordinal="1" />
+                <xsd:element name="comment" type="xsd:string" minOccurs="0" msdata:Ordinal="2" />
+              </xsd:sequence>
+              <xsd:attribute name="name" type="xsd:string" use="required" msdata:Ordinal="1" />
+              <xsd:attribute name="type" type="xsd:string" msdata:Ordinal="3" />
+              <xsd:attribute name="mimetype" type="xsd:string" msdata:Ordinal="4" />
+              <xsd:attribute ref="xml:space" />
+            </xsd:complexType>
+          </xsd:element>
+          <xsd:element name="resheader">
+            <xsd:complexType>
+              <xsd:sequence>
+                <xsd:element name="value" type="xsd:string" minOccurs="0" msdata:Ordinal="1" />
+              </xsd:sequence>
+              <xsd:attribute name="name" type="xsd:string" use="required" />
+            </xsd:complexType>
+          </xsd:element>
+        </xsd:choice>
+      </xsd:complexType>
+    </xsd:element>
+  </xsd:schema>
+  <resheader name="resmimetype">
+    <value>text/microsoft-resx</value>
+  </resheader>
+  <resheader name="version">
+    <value>2.0</value>
+  </resheader>
+  <resheader name="reader">
+    <value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <resheader name="writer">
+    <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <data name="TitleToday" xml:space="preserve">
+    <value>Dnes</value>
+  </data>
+  <data name="BtnUsagePermission" xml:space="preserve">
+    <value>1) Povolit přístup k využití aplikací</value>
+  </data>
+  <data name="BtnAccessibility" xml:space="preserve">
+    <value>2) Zapnout blokování (Přístupnost)</value>
+  </data>
+  <data name="BtnRules" xml:space="preserve">
+    <value>Pravidla</value>
+  </data>
+  <data name="AccPromptTitle" xml:space="preserve">
+    <value>Blokování je vypnuté</value>
+  </data>
+  <data name="AccPromptMessage" xml:space="preserve">
+    <value>Bez zapnuté služby v Přístupnosti se nic neblokuje.</value>
+  </data>
+  <data name="Enable" xml:space="preserve">
+    <value>Zapnout</value>
+  </data>
+  <data name="Later" xml:space="preserve">
+    <value>Později</value>
+  </data>
+  <data name="UpdateTitle" xml:space="preserve">
+    <value>Nová verze</value>
+  </data>
+  <data name="UpdateMessage" xml:space="preserve">
+    <value>V Google Play je novější verze aplikace.</value>
+  </data>
+  <data name="Update" xml:space="preserve">
+    <value>Aktualizovat</value>
+  </data>
+  <data name="LockedTitle" xml:space="preserve">
+    <value>Zamčeno</value>
+  </data>
+  <data name="LockedGroupsMessage" xml:space="preserve">
+    <value>Skupiny jde měnit, až ti zase zbývá čas.</value>
+  </data>
+  <data name="Ok" xml:space="preserve">
+    <value>OK</value>
+  </data>
+  <data name="Cancel" xml:space="preserve">
+    <value>Zrušit</value>
+  </data>
+  <data name="GroupFor" xml:space="preserve">
+    <value>Skupina pro {0}</value>
+  </data>
+  <data name="NewGroupOption" xml:space="preserve">
+    <value>➕ Nová skupina…</value>
+  </data>
+  <data name="AutoGroupOption" xml:space="preserve">
+    <value>↩ Automatická skupina</value>
+  </data>
+  <data name="NewGroupTitle" xml:space="preserve">
+    <value>Nová skupina</value>
+  </data>
+  <data name="NewGroupPrompt" xml:space="preserve">
+    <value>Název skupiny (např. Banky)</value>
+  </data>
+  <data name="TitleRules" xml:space="preserve">
+    <value>Pravidla</value>
+  </data>
+  <data name="BaseLimitLabel" xml:space="preserve">
+    <value>Základní limit pro omezené aplikace (min / den)</value>
+  </data>
+  <data name="NewRule" xml:space="preserve">
+    <value>Nové pravidlo</value>
+  </data>
+  <data name="TrainingApp" xml:space="preserve">
+    <value>Trénovací aplikace</value>
+  </data>
+  <data name="TriggerPlaceholder" xml:space="preserve">
+    <value>Pokud ji dnes použiju alespoň (min)</value>
+  </data>
+  <data name="RewardPlaceholder" xml:space="preserve">
+    <value>Přidat k limitu (min)</value>
+  </data>
+  <data name="AddRule" xml:space="preserve">
+    <value>Přidat pravidlo</value>
+  </data>
+  <data name="MyRules" xml:space="preserve">
+    <value>Moje pravidla</value>
+  </data>
+  <data name="Delete" xml:space="preserve">
+    <value>Smazat</value>
+  </data>
+  <data name="RemainingToday" xml:space="preserve">
+    <value>Dnes zbývá: {0} min</value>
+  </data>
+  <data name="LockedStatus" xml:space="preserve">
+    <value>🔒 Limit vyčerpán (jsi {0} min přes). Nastavení jde měnit, až ti zase zbývá čas.</value>
+  </data>
+  <data name="BlockingOffWarning" xml:space="preserve">
+    <value>⚠ Blokování je vypnuté (Přístupnost)</value>
+  </data>
+  <data name="MissingDataTitle" xml:space="preserve">
+    <value>Chybí údaje</value>
+  </data>
+  <data name="MissingDataMessage" xml:space="preserve">
+    <value>Vyber aplikaci a zadej obě hodnoty (kladná čísla).</value>
+  </data>
+  <data name="ToastLimitReached" xml:space="preserve">
+    <value>Limit vyčerpán. Splň pravidla pro další čas.</value>
+  </data>
+  <data name="CatGames" xml:space="preserve">
+    <value>Hry</value>
+  </data>
+  <data name="CatSocial" xml:space="preserve">
+    <value>Sociální sítě</value>
+  </data>
+  <data name="CatVideo" xml:space="preserve">
+    <value>Video</value>
+  </data>
+  <data name="CatAudio" xml:space="preserve">
+    <value>Hudba a audio</value>
+  </data>
+  <data name="CatImage" xml:space="preserve">
+    <value>Foto</value>
+  </data>
+  <data name="CatNews" xml:space="preserve">
+    <value>Zprávy</value>
+  </data>
+  <data name="CatMaps" xml:space="preserve">
+    <value>Mapy a navigace</value>
+  </data>
+  <data name="CatProductivity" xml:space="preserve">
+    <value>Produktivita</value>
+  </data>
+  <data name="CatOther" xml:space="preserve">
+    <value>Ostatní</value>
+  </data>
+  <data name="Today" xml:space="preserve">
+    <value>Dnes</value>
+  </data>
+  <data name="BtnPermision" xml:space="preserve">
+    <value>Oprávnění</value>
+  </data>
+  <data name="BtnRefresh" xml:space="preserve">
+    <value>Obnovit</value>
+  </data>
+</root>
