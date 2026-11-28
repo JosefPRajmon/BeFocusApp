@@ -1,4 +1,5 @@
-﻿using Maui.InAppReviews;
+﻿using Maui.Android.InAppUpdates;
+using Maui.InAppReviews;
 using Microsoft.Extensions.Logging;
 namespace FocusApp
 {
@@ -9,6 +10,7 @@ namespace FocusApp
             var builder = MauiApp.CreateBuilder();
             builder
                 .UseMauiApp<App>()
+                .UseAndroidInAppUpdates()
                 .UseInAppReviews()
                 .ConfigureFonts(fonts =>
                 {
