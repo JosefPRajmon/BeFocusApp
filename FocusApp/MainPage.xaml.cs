@@ -42,9 +42,14 @@ public partial class MainPage : ContentPage
     {
         var ok = _usage.HasUsagePermission();
         UsageBtn.IsVisible = !ok;
+
+        var setup = !SetupState.IsComplete;
+        SetupLabel.IsVisible = SaveSetupBtn.IsVisible = setup;
+        if (setup) SettingStackLayout.IsVisible = true;
+
         if (ok)
         {
-            var locked = _usage.GetRemaining() <= TimeSpan.Zero;
+            var locked = _usage.IsLocked();
             _apps = _usage.GetTodayUsage();
             foreach (var a in _apps) a.CanEdit = !locked;
 
@@ -63,13 +68,12 @@ public partial class MainPage : ContentPage
     void OnGroupToggled(object? sender, ToggledEventArgs e)
     {
         if (sender is not Switch { BindingContext: AppGroup group }) return;
-        if (_usage.GetRemaining() <= TimeSpan.Zero) return;
+        if (_usage.IsLocked()) return;
 
-        // porovnání s uloženým stavem: ignoruje přepnutí, které nevyvolal uživatel
-        var current = group.All(a => !AppPolicy.IsExempt(a.Package));
+        var current = group.All(AppPolicy.IsLimited);
         if (e.Value == current) return;
 
-        foreach (var a in group) AppPolicy.SetExempt(a.Package, !e.Value);
+        AppPolicy.SetLimited(group.Select(a => a.Package), e.Value);
         MainThread.BeginInvokeOnMainThread(LoadData);
     }
 
@@ -77,7 +81,7 @@ public partial class MainPage : ContentPage
     {
         if (sender is not Grid { BindingContext: AppUsage app }) return;
 
-        if (_usage.GetRemaining() <= TimeSpan.Zero)
+        if (_usage.IsLocked())
         {
             await DisplayAlertAsync(Strings.Get("LockedTitle"), Strings.Get("LockedGroupsMessage"), Strings.Get("Ok"));
             return;
@@ -109,8 +113,8 @@ public partial class MainPage : ContentPage
             var others = _apps.Where(a => a.Group == name && a.Package != app.Package).ToList();
             if (others.Count > 0)
             {
-                if (others.All(a => AppPolicy.IsExempt(a.Package))) AppPolicy.SetExempt(app.Package, true);
-                else if (others.All(a => !AppPolicy.IsExempt(a.Package))) AppPolicy.SetExempt(app.Package, false);
+                if (others.All(a => AppPolicy.IsLimited(a))) AppPolicy.SetLimited(app.Package, true);
+                else if (others.All(a => !AppPolicy.IsLimited(a))) AppPolicy.SetLimited(app.Package, false);
             }
             GroupStore.SetOverride(app.Package, name);
         }
@@ -124,17 +128,14 @@ public partial class MainPage : ContentPage
     {
         if (sender is not Switch { BindingContext: AppUsage app } sw) return;
 
-        var stored = !AppPolicy.IsExempt(app.Package); // skutečný uložený stav
-
-        if (_usage.GetRemaining() <= TimeSpan.Zero)
+        var stored = AppPolicy.IsLimited(app);
+        if (_usage.IsLocked())
         {
-            if (e.Value != stored) sw.IsToggled = stored; // zamčeno: vrať přepínač
+            if (e.Value != stored) sw.IsToggled = stored;
             return;
         }
-
-        AppPolicy.SetExempt(app.Package, !e.Value);
+        if (e.Value != stored) AppPolicy.SetLimited(app.Package, e.Value);
     }
-
     private void OnSettingsClicked(object sender, EventArgs e)
     {
         SettingStackLayout.IsVisible = !SettingStackLayout.IsVisible;
@@ -142,4 +143,22 @@ public partial class MainPage : ContentPage
 
     async void OnRulesClicked(object? s, EventArgs e) =>
     await Navigation.PushAsync(new RulesPage(_usage));
+    async void OnSetupSaveClicked(object? sender, EventArgs e)
+    {
+        if (!_usage.HasUsagePermission() || !_usage.IsAccessibilityEnabled())
+        {
+            await DisplayAlertAsync(Strings.Get("SetupMissingTitle"), Strings.Get("SetupMissingMessage"), Strings.Get("Ok"));
+            return;
+        }
+
+        if (!await DisplayAlertAsync(Strings.Get("SetupConfirmTitle"), Strings.Get("SetupConfirmMessage"),
+                Strings.Get("SetupConfirmYes"), Strings.Get("Cancel")))
+            return;
+
+        // zapiš aktuální volby u všech aplikací, ať platí přesně to, co je v seznamu
+        foreach (var a in _apps) AppPolicy.SetLimited(a.Package, AppPolicy.IsLimited(a));
+
+        SetupState.Complete();
+        LoadData();
+    }
 }

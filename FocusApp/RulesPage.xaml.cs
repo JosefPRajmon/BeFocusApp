@@ -27,14 +27,20 @@ public partial class RulesPage : ContentPage
             .ToList();
 
         var rem = _usage.GetRemaining();
-        _locked = rem <= TimeSpan.Zero;
+        _locked = _usage.IsLocked();
         EditArea.IsEnabled = !_locked;
 
-        var text = _locked
-            ? Strings.Get("LockedStatus", (int)Math.Ceiling(-rem.TotalMinutes))
-            : Strings.Get("RemainingToday", (int)rem.TotalMinutes);
-        if (!_usage.IsAccessibilityEnabled())
-            text += "\n" + Strings.Get("BlockingOffWarning");
+        string text;
+        if (!SetupState.IsComplete)
+            text = Strings.Get("SetupStatus");
+        else
+        {
+            text = _locked
+                ? Strings.Get("LockedStatus", (int)Math.Ceiling(-rem.TotalMinutes))
+                : Strings.Get("RemainingToday", (int)rem.TotalMinutes);
+            if (!_usage.IsAccessibilityEnabled())
+                text += "\n" + Strings.Get("BlockingOffWarning");
+        }
         StatusLabel.Text = text;
     }
 
