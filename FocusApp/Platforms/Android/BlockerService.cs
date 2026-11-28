@@ -57,7 +57,7 @@ public class BlockerService : AccessibilityService
     {
         CancelPending();
 
-        if (!SetupState.IsComplete) return; // úvodní nastavení ještě není uložené
+       // if (!SetupState.IsComplete) return; // úvodní nastavení ještě není uložené
         if (!UsageService.IsLimited(pkg)) return;
         if (RuleStore.Load().Any(r => r.TriggerPackage == pkg)) return; // trénovací aplikace
 

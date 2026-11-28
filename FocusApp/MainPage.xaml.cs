@@ -14,6 +14,7 @@ public partial class MainPage : ContentPage
     {
         InitializeComponent();
         _usage = usage;
+        _notif = notif;
 
     }
 
@@ -27,13 +28,12 @@ public partial class MainPage : ContentPage
         if (_usage.IsAccessibilityEnabled()) { _prompted = false; return; }
         if (_prompted) return;
         _prompted = true;
+        _usage.OpenUsageSettings();
 
+        await Task.Delay(2000);
         if (await DisplayAlertAsync(Strings.Get("AccPromptTitle"), Strings.Get("AccPromptMessage"),
         Strings.Get("Enable"), Strings.Get("Later")))
             _usage.OpenAccessibilitySettings();
-
-        if (!_notif.HasPermission()) _notif.RequestPermission();
-        if (_usage.IsAccessibilityEnabled()) _notif.Refresh();
     }
 
     List<AppUsage> _apps = new();
@@ -53,6 +53,9 @@ public partial class MainPage : ContentPage
                 .Select(g => new AppGroup(g.Key, g) { Limited = g.All(a => a.Limited), CanEdit = !locked })
                 .OrderByDescending(g => g.Total)
                 .ToList();
+
+            if (!_notif.HasPermission()) _notif.RequestPermission();
+            if (_usage.IsAccessibilityEnabled()) _notif.Refresh();
         }
         Refresh.IsRefreshing = false;
     }
