@@ -1,6 +1,7 @@
 using Android.App;
 using Android.Content;
 using Android.Content.PM;
+using FocusApp.Interface;
 using FocusApp.Localization;
 using FocusApp.Services;
 

@@ -18,9 +18,9 @@ namespace FocusApp
                     fonts.AddFont("OpenSans-Semibold.ttf", "OpenSansSemibold");
                 });
 #if ANDROID
-            builder.Services.AddSingleton<FocusApp.Services.IUsageService, FocusApp.Platforms.Android.UsageService>();
+            builder.Services.AddSingleton<FocusApp.Interface.IUsageService, FocusApp.Platforms.Android.UsageService>();
 
-            builder.Services.AddSingleton<FocusApp.Services.INotificationService, FocusApp.Platforms.Android.StatusNotifier>();
+            builder.Services.AddSingleton<FocusApp.Interface.INotificationService, FocusApp.Platforms.Android.StatusNotifier>();
 #endif
             builder.Services.AddTransient<MainPage>();
 #if DEBUG

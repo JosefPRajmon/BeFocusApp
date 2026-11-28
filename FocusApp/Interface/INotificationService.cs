@@ -1,4 +1,4 @@
-namespace FocusApp.Services;
+namespace FocusApp.Interface;
 
 public interface INotificationService
 {

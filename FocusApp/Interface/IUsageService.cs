@@ -1,6 +1,6 @@
 using FocusApp.Models;
 
-namespace FocusApp.Services;
+namespace FocusApp.Interface;
 
 public interface IUsageService
 {

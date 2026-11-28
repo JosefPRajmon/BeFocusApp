@@ -7,6 +7,7 @@ using Android.OS;
 using Android.Provider;
 using Android.Telecom;
 using Android.Views.InputMethods;
+using FocusApp.Interface;
 using FocusApp.Localization;
 using FocusApp.Models;
 using FocusApp.Services;
