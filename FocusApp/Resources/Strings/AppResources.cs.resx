@@ -258,4 +258,20 @@
   <data name="BtnRefresh" xml:space="preserve">
     <value>Obnovit</value>
   </data>
+	<data name="NotifChannelName" xml:space="preserve"><value>Zbývající čas</value></data>
+	<data name="NotifChannelDesc" xml:space="preserve"><value>Ukazuje, kolik ti zbývá minut a jak jsi na tom s pravidly.</value></data>
+	<data name="NotifRemaining" xml:space="preserve"><value>Zbývá: {0} min</value></data>
+	<data name="NotifOverLimit" xml:space="preserve"><value>Limit vyčerpán (jsi {0} min přes)</value></data>
+	<data name="NotifNext" xml:space="preserve"><value>{0}: {1}/{2} min → +{3} min</value></data>
+	<data name="NotifDone" xml:space="preserve"><value>{0}: všechna pravidla splněna ✓</value></data>
+	<data name="NotifNoRules" xml:space="preserve"><value>Zatím žádná pravidla</value></data>
+	<data name="NotifOpen" xml:space="preserve"><value>Otevřít {0}</value></data>
+	<data name="SetupInfo" xml:space="preserve"><value>Nastavení: vyber, které aplikace se omezí (předvybrané jsou hry a sociální sítě), a přidej pravidla. Blokování se spustí až po uložení.</value></data>
+	<data name="SetupSave" xml:space="preserve"><value>Uložit a spustit</value></data>
+	<data name="SetupMissingTitle" xml:space="preserve"><value>Ještě chvíli</value></data>
+	<data name="SetupMissingMessage" xml:space="preserve"><value>Nejdřív povol přístup k využití aplikací a zapni blokovací službu v Přístupnosti.</value></data>
+	<data name="SetupConfirmTitle" xml:space="preserve"><value>Spustit blokování?</value></data>
+	<data name="SetupConfirmMessage" xml:space="preserve"><value>Po vyčerpání limitu se nastavení zamkne, dokud nezískáš další čas.</value></data>
+	<data name="SetupConfirmYes" xml:space="preserve"><value>Spustit</value></data>
+	<data name="SetupStatus" xml:space="preserve"><value>Probíhá nastavení. Blokování se spustí po uložení na hlavní obrazovce.</value></data>
 </root>

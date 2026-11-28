@@ -1,7 +1,6 @@
 ﻿using Maui.Android.InAppUpdates;
 using Maui.InAppReviews;
 using Microsoft.Extensions.Logging;
-
 namespace FocusApp
 {
     public static class MauiProgram
@@ -20,6 +19,8 @@ namespace FocusApp
                 });
 #if ANDROID
             builder.Services.AddSingleton<FocusApp.Services.IUsageService, FocusApp.Platforms.Android.UsageService>();
+
+            builder.Services.AddSingleton<FocusApp.Services.INotificationService, FocusApp.Platforms.Android.StatusNotifier>();
 #endif
             builder.Services.AddTransient<MainPage>();
 #if DEBUG

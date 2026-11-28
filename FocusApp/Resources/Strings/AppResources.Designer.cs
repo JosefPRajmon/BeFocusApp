@@ -376,6 +376,78 @@ namespace FocusApp.Resources.Strings {
         }
         
         /// <summary>
+        ///   Vyhledá lokalizovaný řetězec podobný Shows the minutes you have left and your progress on rules..
+        /// </summary>
+        internal static string NotifChannelDesc {
+            get {
+                return ResourceManager.GetString("NotifChannelDesc", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Vyhledá lokalizovaný řetězec podobný Time remaining.
+        /// </summary>
+        internal static string NotifChannelName {
+            get {
+                return ResourceManager.GetString("NotifChannelName", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Vyhledá lokalizovaný řetězec podobný {0}: all rules done ✓.
+        /// </summary>
+        internal static string NotifDone {
+            get {
+                return ResourceManager.GetString("NotifDone", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Vyhledá lokalizovaný řetězec podobný {0}: {1}/{2} min → +{3} min.
+        /// </summary>
+        internal static string NotifNext {
+            get {
+                return ResourceManager.GetString("NotifNext", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Vyhledá lokalizovaný řetězec podobný No rules set yet.
+        /// </summary>
+        internal static string NotifNoRules {
+            get {
+                return ResourceManager.GetString("NotifNoRules", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Vyhledá lokalizovaný řetězec podobný Open {0}.
+        /// </summary>
+        internal static string NotifOpen {
+            get {
+                return ResourceManager.GetString("NotifOpen", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Vyhledá lokalizovaný řetězec podobný Limit used up ({0} min over).
+        /// </summary>
+        internal static string NotifOverLimit {
+            get {
+                return ResourceManager.GetString("NotifOverLimit", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Vyhledá lokalizovaný řetězec podobný Remaining: {0} min.
+        /// </summary>
+        internal static string NotifRemaining {
+            get {
+                return ResourceManager.GetString("NotifRemaining", resourceCulture);
+            }
+        }
+        
+        /// <summary>
         ///   Vyhledá lokalizovaný řetězec podobný OK.
         /// </summary>
         internal static string Ok {
@@ -399,6 +471,78 @@ namespace FocusApp.Resources.Strings {
         internal static string RewardPlaceholder {
             get {
                 return ResourceManager.GetString("RewardPlaceholder", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Vyhledá lokalizovaný řetězec podobný Once your limit runs out, settings will be locked until you earn more time..
+        /// </summary>
+        internal static string SetupConfirmMessage {
+            get {
+                return ResourceManager.GetString("SetupConfirmMessage", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Vyhledá lokalizovaný řetězec podobný Start blocking?.
+        /// </summary>
+        internal static string SetupConfirmTitle {
+            get {
+                return ResourceManager.GetString("SetupConfirmTitle", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Vyhledá lokalizovaný řetězec podobný Start.
+        /// </summary>
+        internal static string SetupConfirmYes {
+            get {
+                return ResourceManager.GetString("SetupConfirmYes", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Vyhledá lokalizovaný řetězec podobný Setup: choose which apps are limited (games and social apps are preselected) and add your rules. Blocking starts only after you save..
+        /// </summary>
+        internal static string SetupInfo {
+            get {
+                return ResourceManager.GetString("SetupInfo", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Vyhledá lokalizovaný řetězec podobný Allow usage access and turn on the blocking service in Accessibility first..
+        /// </summary>
+        internal static string SetupMissingMessage {
+            get {
+                return ResourceManager.GetString("SetupMissingMessage", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Vyhledá lokalizovaný řetězec podobný Almost there.
+        /// </summary>
+        internal static string SetupMissingTitle {
+            get {
+                return ResourceManager.GetString("SetupMissingTitle", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Vyhledá lokalizovaný řetězec podobný Save and start.
+        /// </summary>
+        internal static string SetupSave {
+            get {
+                return ResourceManager.GetString("SetupSave", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Vyhledá lokalizovaný řetězec podobný Setup in progress. Blocking starts after you save on the main screen..
+        /// </summary>
+        internal static string SetupStatus {
+            get {
+                return ResourceManager.GetString("SetupStatus", resourceCulture);
             }
         }
         

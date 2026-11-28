@@ -17,12 +17,24 @@ public class BlockerService : AccessibilityService
 {
     Handler? _handler;
     Java.Lang.IRunnable? _pending;
+    Java.Lang.IRunnable? _tick;
+    StatusNotifier? _notifier;
+    DateTime _lastNotification = DateTime.MinValue;
     string? _current;
 
     protected override void OnServiceConnected()
     {
         base.OnServiceConnected();
         _handler = new Handler(Looper.MainLooper!);
+        _notifier = new StatusNotifier();
+
+        // Stálé oznámení se přepočítá každou minutu (a při práci s telefonem ještě častěji, viz OnAccessibilityEvent)
+        _tick = new Java.Lang.Runnable(() =>
+        {
+            RefreshNotification();
+            _handler?.PostDelayed(_tick, 60_000);
+        });
+        _handler.Post(_tick);
     }
 
     public override void OnAccessibilityEvent(AccessibilityEvent? e)
@@ -37,12 +49,15 @@ public class BlockerService : AccessibilityService
 
         _current = pkg;
         Evaluate(pkg);
+
+        if ((DateTime.UtcNow - _lastNotification).TotalSeconds > 15) RefreshNotification();
     }
 
     void Evaluate(string pkg)
     {
         CancelPending();
 
+       // if (!SetupState.IsComplete) return; // úvodní nastavení ještě není uložené
         if (!UsageService.IsLimited(pkg)) return;
         if (RuleStore.Load().Any(r => r.TriggerPackage == pkg)) return; // trénovací aplikace
 
@@ -62,6 +77,18 @@ public class BlockerService : AccessibilityService
         _handler?.PostDelayed(_pending, (long)remaining.TotalMilliseconds + 1000);
     }
 
+    void RefreshNotification()
+    {
+        _lastNotification = DateTime.UtcNow;
+
+        // Při zhasnuté obrazovce oznámení nepřepočítáváme
+        var power = (PowerManager?)GetSystemService(PowerService);
+        if (power is { IsInteractive: false }) return;
+
+        try { _notifier?.Update(); }
+        catch (Exception ex) { global::Android.Util.Log.Warn("Focus", $"Notification: {ex.Message}"); }
+    }
+
     void CancelPending()
     {
         if (_pending != null) _handler?.RemoveCallbacks(_pending);
@@ -75,4 +102,12 @@ public class BlockerService : AccessibilityService
     }
 
     public override void OnInterrupt() { }
+
+    public override void OnDestroy()
+    {
+        CancelPending();
+        if (_tick != null) _handler?.RemoveCallbacks(_tick);
+        _notifier?.Cancel();
+        base.OnDestroy();
+    }
 }

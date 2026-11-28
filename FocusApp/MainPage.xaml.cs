@@ -8,11 +8,14 @@ namespace FocusApp;
 public partial class MainPage : ContentPage
 {
     readonly IUsageService _usage;
+    readonly INotificationService _notif;
 
-    public MainPage(IUsageService usage)
+    public MainPage(IUsageService usage, INotificationService notif)
     {
         InitializeComponent();
         _usage = usage;
+        _notif = notif;
+
     }
 
     static bool _prompted;
@@ -25,7 +28,9 @@ public partial class MainPage : ContentPage
         if (_usage.IsAccessibilityEnabled()) { _prompted = false; return; }
         if (_prompted) return;
         _prompted = true;
+        _usage.OpenUsageSettings();
 
+        await Task.Delay(2000);
         if (await DisplayAlertAsync(Strings.Get("AccPromptTitle"), Strings.Get("AccPromptMessage"),
         Strings.Get("Enable"), Strings.Get("Later")))
             _usage.OpenAccessibilitySettings();
@@ -48,6 +53,9 @@ public partial class MainPage : ContentPage
                 .Select(g => new AppGroup(g.Key, g) { Limited = g.All(a => a.Limited), CanEdit = !locked })
                 .OrderByDescending(g => g.Total)
                 .ToList();
+
+            if (!_notif.HasPermission()) _notif.RequestPermission();
+            if (_usage.IsAccessibilityEnabled()) _notif.Refresh();
         }
         Refresh.IsRefreshing = false;
     }

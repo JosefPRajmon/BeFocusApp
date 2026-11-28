@@ -258,4 +258,20 @@
   <data name="BtnRefresh" xml:space="preserve">
     <value>Refresh</value>
   </data>
+	<data name="NotifChannelName" xml:space="preserve"><value>Time remaining</value></data>
+	<data name="NotifChannelDesc" xml:space="preserve"><value>Shows the minutes you have left and your progress on rules.</value></data>
+	<data name="NotifRemaining" xml:space="preserve"><value>Remaining: {0} min</value></data>
+	<data name="NotifOverLimit" xml:space="preserve"><value>Limit used up ({0} min over)</value></data>
+	<data name="NotifNext" xml:space="preserve"><value>{0}: {1}/{2} min → +{3} min</value></data>
+	<data name="NotifDone" xml:space="preserve"><value>{0}: all rules done ✓</value></data>
+	<data name="NotifNoRules" xml:space="preserve"><value>No rules set yet</value></data>
+	<data name="NotifOpen" xml:space="preserve"><value>Open {0}</value></data>
+	<data name="SetupInfo" xml:space="preserve"><value>Setup: choose which apps are limited (games and social apps are preselected) and add your rules. Blocking starts only after you save.</value></data>
+	<data name="SetupSave" xml:space="preserve"><value>Save and start</value></data>
+	<data name="SetupMissingTitle" xml:space="preserve"><value>Almost there</value></data>
+	<data name="SetupMissingMessage" xml:space="preserve"><value>Allow usage access and turn on the blocking service in Accessibility first.</value></data>
+	<data name="SetupConfirmTitle" xml:space="preserve"><value>Start blocking?</value></data>
+	<data name="SetupConfirmMessage" xml:space="preserve"><value>Once your limit runs out, settings will be locked until you earn more time.</value></data>
+	<data name="SetupConfirmYes" xml:space="preserve"><value>Start</value></data>
+	<data name="SetupStatus" xml:space="preserve"><value>Setup in progress. Blocking starts after you save on the main screen.</value></data>
 </root>
