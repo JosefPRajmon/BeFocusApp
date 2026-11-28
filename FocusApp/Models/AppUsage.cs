@@ -9,6 +9,8 @@ public class AppUsage
     public TimeSpan Time { get; set; }
     // true = aplikace se počítá do limitu a po vyčerpání se blokuje (výchozí pro všechny)
     public bool Limited { get; set; } = true;
+    // Výchozí stav podle kategorie (hry a sociální sítě = omezené)
+    public bool DefaultLimited { get; set; }
     // false = nastavení je zamčené (limit vyčerpán)
     public bool CanEdit { get; set; } = true;
     // Automatická kategorie z Androidu (Hry, Sociální sítě, ...)

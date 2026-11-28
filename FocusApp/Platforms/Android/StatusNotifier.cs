@@ -40,7 +40,7 @@ public class StatusNotifier : INotificationService
     public void Update()
     {
         if (!HasPermission()) return;
-       // if (!SetupState.IsComplete) { Cancel(); return; }
+        if (!SetupState.IsComplete) { Cancel(); return; }
 
         var totals = UsageService.ComputeTotals();
         var remaining = RuleEngine.Remaining(totals, UsageService.IsLimited);

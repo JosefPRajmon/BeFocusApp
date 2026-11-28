@@ -12,6 +12,8 @@
             <Button  Text="{loc:Translate BtnAccessibility}"
                 Clicked="OnAccessibilityClicked" Margin="12,6,12,0" />
             <Button Text="{loc:Translate BtnRefresh}" Clicked="OnRefresh" Margin="12,6,12,0" />
+            <Label x:Name="SetupLabel" Text="{loc:Translate SetupInfo}" IsVisible="False" />
+            <Button x:Name="SaveSetupBtn" Text="{loc:Translate SetupSave}" Clicked="OnSetupSaveClicked" IsVisible="False" />
         </StackLayout>
         <Button Text="{loc:Translate BtnRules}" Grid.Row="2" Clicked="OnRulesClicked" Margin="12,12,12,0" />
         <RefreshView Grid.Row="3" x:Name="Refresh" Refreshing="OnRefresh">

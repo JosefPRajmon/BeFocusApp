@@ -102,9 +102,11 @@ public class UsageService : IUsageService
     static bool IsLaunchable(string pkg) =>
         Ctx.PackageManager!.GetLaunchIntentForPackage(pkg) != null;
 
-    // Omezená = spustitelná aplikace, která není systémová ani vyňatá uživatelem
+    // Omezená = spustitelná, nesystémová aplikace, kterou uživatel omezil (nebo je ve výchozí kategorii)
     public static bool IsLimited(string pkg) =>
-        IsLaunchable(pkg) && !IsSystemExempt(pkg) && !AppPolicy.IsExempt(pkg);
+        IsLaunchable(pkg) && !IsSystemExempt(pkg) && (AppPolicy.GetExplicit(pkg) ?? DefaultLimitedFor(pkg));
+
+    public bool IsLocked() => SetupState.IsComplete && GetRemaining() <= TimeSpan.Zero;
 
     // ---------- Čas a seznam ----------
 
@@ -124,14 +126,18 @@ public class UsageService : IUsageService
             var pkg = ri.ActivityInfo?.PackageName;
             if (pkg == null || IsSystemExempt(pkg)) continue; // plocha, telefon, SMS, nastavení v seznamu nechceme
 
-            var category = CategoryName(ri.ActivityInfo?.ApplicationInfo);
+            var categoryKey = CategoryKey(ri.ActivityInfo?.ApplicationInfo);
+            var category = Strings.Get(categoryKey);
+            var defaultLimited = IsDefaultLimited(categoryKey);
+            DefaultCache[pkg] = defaultLimited;
 
             result.Add(new AppUsage
             {
                 Package = pkg,
                 Name = ri.LoadLabel(pm)?.ToString() ?? pkg,
                 Time = TimeSpan.FromMilliseconds(totals.GetValueOrDefault(pkg)),
-                Limited = !AppPolicy.IsExempt(pkg),
+                DefaultLimited = defaultLimited,
+                Limited = AppPolicy.GetExplicit(pkg) ?? defaultLimited,
                 Category = category,
                 Group = overrides.GetValueOrDefault(pkg) ?? category,
                 IconBytes = LoadIcon(pm, pkg)
@@ -171,26 +177,50 @@ public class UsageService : IUsageService
         return bytes;
     }
 
-    // Kategorii si určuje autor aplikace v manifestu; hodně aplikací (třeba banky) ji nemá a spadne do Strings.Get("CatOther")
-    static string CategoryName(ApplicationInfo? ai)
+    // Kategorii si určuje autor aplikace v manifestu; hodně aplikací (třeba banky) ji nemá a spadne do "Ostatní"
+    static string CategoryKey(ApplicationInfo? ai)
     {
-        if (ai == null) return Strings.Get("CatOther");
-        if ((ai.Flags & (ApplicationInfoFlags)0x02000000) != 0) return Strings.Get("CatGames"); // FLAG_IS_GAME
-        if (!OperatingSystem.IsAndroidVersionAtLeast(26)) return Strings.Get("CatOther");
+        if (ai == null) return "CatOther";
+        if ((ai.Flags & (ApplicationInfoFlags)0x02000000) != 0) return "CatGames"; // FLAG_IS_GAME
+        if (!OperatingSystem.IsAndroidVersionAtLeast(26)) return "CatOther";
 
         // Hodnoty z ApplicationInfo.CATEGORY_*
         return (int)ai.Category switch
         {
-            0 => Strings.Get("CatGames"),
-            1 => Strings.Get("CatAudio"),
-            2 => Strings.Get("CatVideo"),
-            3 => Strings.Get("CatImage"),
-            4 => Strings.Get("CatSocial"),
-            5 => Strings.Get("CatNews"),
-            6 => Strings.Get("CatMaps"),
-            7 => Strings.Get("CatProductivity"),
-            _ => Strings.Get("CatOther")   // -1 = bez kategorie, 8 = Přístupnost
+            0 => "CatGames",
+            1 => "CatAudio",
+            2 => "CatVideo",
+            3 => "CatImage",
+            4 => "CatSocial",
+            5 => "CatNews",
+            6 => "CatMaps",
+            7 => "CatProductivity",
+            _ => "CatOther"   // -1 = bez kategorie, 8 = Přístupnost
         };
+    }
+
+    // Ve výchozím stavu se omezují jen hry a sociální sítě
+    static bool IsDefaultLimited(string categoryKey) => categoryKey is "CatGames" or "CatSocial";
+
+    static readonly Dictionary<string, bool> DefaultCache = new();
+
+    static bool DefaultLimitedFor(string pkg)
+    {
+        if (DefaultCache.TryGetValue(pkg, out var cached)) return cached;
+
+        var result = false;
+        try
+        {
+            var ai = Ctx.PackageManager!.GetApplicationInfo(pkg, PackageInfoFlags.MetaData);
+            result = IsDefaultLimited(CategoryKey(ai));
+        }
+        catch (Exception ex)
+        {
+            global::Android.Util.Log.Warn("Focus", $"DefaultLimited {pkg}: {ex.Message}");
+        }
+
+        DefaultCache[pkg] = result;
+        return result;
     }
 
     public static Dictionary<string, long> ComputeTotals()
