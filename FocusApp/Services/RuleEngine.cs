@@ -29,10 +29,13 @@ public static class RuleEngine
         return TimeSpan.FromMinutes(EarnedMinutes(totalsMs)) - TimeSpan.FromMilliseconds(usedMs);
     }
 
-    // Pro každou trénovací aplikaci nejbližší nesplněné pravidlo; seřazeno podle toho, co je nejblíž splnění
+    // Pro každou trénovací aplikaci nejbližší nesplněné pravidlo; pořadí aplikací určuje uživatel (RuleStore.Move)
     public static List<AppProgress> Progress(IReadOnlyDictionary<string, long> totalsMs)
     {
-        return RuleStore.Load()
+        var rules = RuleStore.Load();
+        var order = RuleStore.OrderedPackages(rules);
+
+        return rules
             .GroupBy(r => r.TriggerPackage)
             .Select(g =>
             {
@@ -40,7 +43,7 @@ public static class RuleEngine
                 var next = g.Where(r => used < r.TriggerMinutes).OrderBy(r => r.TriggerMinutes).FirstOrDefault();
                 return new AppProgress(g.Key, g.First().TriggerName, used, next);
             })
-            .OrderBy(p => p.Next == null ? int.MaxValue : p.Next.TriggerMinutes - p.UsedMinutes)
+            .OrderBy(p => order.IndexOf(p.Package))
             .ToList();
     }
 }

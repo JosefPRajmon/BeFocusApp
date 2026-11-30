@@ -22,5 +22,11 @@ public class Rule
 public class RuleGroup : List<Rule>
 {
     public string Name { get; }
-    public RuleGroup(string name, IEnumerable<Rule> items) : base(items) => Name = name;
+    public string Package { get; }
+
+    public RuleGroup(string name, string package, IEnumerable<Rule> items) : base(items)
+    {
+        Name = name;
+        Package = package;
+    }
 }
