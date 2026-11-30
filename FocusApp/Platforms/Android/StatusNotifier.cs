@@ -51,15 +51,17 @@ public class StatusNotifier : INotificationService
             ? Strings.Get("NotifRemaining", (int)remaining.TotalMinutes)
             : Strings.Get("NotifOverLimit", (int)Math.Ceiling(-remaining.TotalMinutes));
 
-        var lines = progress
-            .Select(p => p.Next == null
-                ? Strings.Get("NotifDone", p.Name)
-                : Strings.Get("NotifNext", p.Name, p.UsedMinutes, p.Next.TriggerMinutes, p.Next.RewardMinutes))
-            .ToList();
+        static string Line(AppProgress p) => p.Next == null
+            ? Strings.Get("NotifDone", p.Name)
+            : Strings.Get("NotifNext", p.Name, p.UsedMinutes, p.Next.TriggerMinutes, p.Next.RewardMinutes);
+
+        // Řádky jsou v pořadí, které si uživatel nastavil na stránce pravidel
+        var lines = progress.Select(Line).ToList();
         if (lines.Count == 0) lines.Add(Strings.Get("NotifNoRules"));
 
-        // Ťuknutí otevře aplikaci s nejbližším nesplněným pravidlem (jinak tuhle appku)
+        // Souhrn a ťuknutí patří první aplikaci (v pořadí uživatele), která má ještě nesplněné pravidlo
         var unmet = progress.Where(p => p.Next != null).ToList();
+        var summary = unmet.Count > 0 ? Line(unmet[0]) : lines[0];
         var target = unmet.FirstOrDefault()?.Package ?? Ctx.PackageName!;
 
         var iconId = SmallIconId();
@@ -70,7 +72,7 @@ public class StatusNotifier : INotificationService
 
         builder.SetSmallIcon(iconId);
         builder.SetContentTitle(title);
-        builder.SetContentText(lines[0]);
+        builder.SetContentText(summary);
         builder.SetStyle(new Notification.BigTextStyle().BigText(string.Join("\n", lines)));
         builder.SetOngoing(true);
         builder.SetOnlyAlertOnce(true);

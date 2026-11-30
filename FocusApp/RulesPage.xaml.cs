@@ -21,10 +21,12 @@ public partial class RulesPage : ContentPage
 
     void Reload()
     {
-        RuleList.ItemsSource = RuleStore.Load()
-            .GroupBy(r => r.TriggerName)
-            .OrderBy(g => g.Key)
-            .Select(g => new RuleGroup(g.Key, g.OrderBy(r => r.TriggerMinutes)))
+        var rules = RuleStore.Load();
+        var order = RuleStore.OrderedPackages(rules);
+        RuleList.ItemsSource = rules
+            .GroupBy(r => r.TriggerPackage)
+            .OrderBy(g => order.IndexOf(g.Key))
+            .Select(g => new RuleGroup(g.First().TriggerName, g.Key, g.OrderBy(r => r.TriggerMinutes)))
             .ToList();
 
         var rem = _usage.GetRemaining();
@@ -43,6 +45,19 @@ public partial class RulesPage : ContentPage
                 text += "\n" + Strings.Get("BlockingOffWarning");
         }
         StatusLabel.Text = text;
+    }
+
+    void OnMoveUp(object? sender, EventArgs e) => MoveGroup(sender, -1);
+    void OnMoveDown(object? sender, EventArgs e) => MoveGroup(sender, +1);
+
+    void MoveGroup(object? sender, int delta)
+    {
+        if (_locked) return;
+        if (sender is Button { BindingContext: RuleGroup group })
+        {
+            RuleStore.Move(group.Package, delta);
+            Reload();
+        }
     }
 
     void OnBaseChanged(object? s, EventArgs e)

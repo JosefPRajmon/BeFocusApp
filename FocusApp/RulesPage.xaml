@@ -24,7 +24,11 @@
                 <CollectionView x:Name="RuleList" IsGrouped="True">
                     <CollectionView.GroupHeaderTemplate>
                         <DataTemplate>
-                            <Label Text="{Binding Name}" FontAttributes="Bold" Padding="0,10,0,2" />
+                            <Grid ColumnDefinitions="*,Auto,Auto" ColumnSpacing="6" Padding="0,10,0,2">
+                                <Label Text="{Binding Name}" FontAttributes="Bold" VerticalOptions="Center" />
+                                <Button Grid.Column="1" Text="↑" WidthRequest="48" Clicked="OnMoveUp" />
+                                <Button Grid.Column="2" Text="↓" WidthRequest="48" Clicked="OnMoveDown" />
+                            </Grid>
                         </DataTemplate>
                     </CollectionView.GroupHeaderTemplate>
                     <CollectionView.ItemTemplate>
