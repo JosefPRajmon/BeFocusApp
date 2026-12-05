@@ -4,7 +4,7 @@ namespace FocusApp.Services;
 
 /// <summary>
 /// Persists the reward rules, the daily base budget and the user-defined order of training apps.
-/// Stored in <see cref="Preferences"/> as JSON for now; can be swapped for SQLite later.
+/// Stored in <see cref="AppStorage"/> as JSON for now; can be swapped for SQLite later.
 /// </summary>
 public static class RuleStore
 {
@@ -15,15 +15,15 @@ public static class RuleStore
     /// <summary>Daily budget for limited apps in minutes, before any rewards. Defaults to 30.</summary>
     public static int BaseMinutes
     {
-        get => Preferences.Get(BaseKey, 30);
-        set => Preferences.Set(BaseKey, value);
+        get => AppStorage.Get(BaseKey, 30);
+        set => AppStorage.Set(BaseKey, value);
     }
 
     /// <summary>Loads all rules.</summary>
-    public static List<Rule> Load() => PrefsJson.Load<List<Rule>>(RulesKey);
+    public static List<Rule> Load() => AppStorage.LoadJson<List<Rule>>(RulesKey);
 
     /// <summary>Replaces all stored rules.</summary>
-    public static void Save(List<Rule> rules) => PrefsJson.Save(RulesKey, rules);
+    public static void Save(List<Rule> rules) => AppStorage.SaveJson(RulesKey, rules);
 
     /// <summary>Packages of all training apps (apps that appear as a rule trigger).</summary>
     public static HashSet<string> TriggerPackages() => Load().Select(r => r.TriggerPackage).ToHashSet();
@@ -50,7 +50,7 @@ public static class RuleStore
     static List<string> OrderedPackages(IEnumerable<Rule> rules)
     {
         var present = rules.Select(r => r.TriggerPackage).Distinct().ToList();
-        var saved = PrefsJson.Load<List<string>>(OrderKey).Where(present.Contains).ToList();
+        var saved = AppStorage.LoadJson<List<string>>(OrderKey).Where(present.Contains).ToList();
         return saved.Concat(present.Where(p => !saved.Contains(p))).ToList();
     }
 
@@ -63,6 +63,6 @@ public static class RuleStore
         if (i < 0 || j < 0 || j >= order.Count) return;
 
         (order[i], order[j]) = (order[j], order[i]);
-        PrefsJson.Save(OrderKey, order);
+        AppStorage.SaveJson(OrderKey, order);
     }
 }

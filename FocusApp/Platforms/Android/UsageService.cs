@@ -139,7 +139,7 @@ public class UsageService : IUsageService
 
             var categoryKey = CategoryKey(ri.ActivityInfo?.ApplicationInfo);
             var category = Strings.Get(categoryKey);
-            var defaultLimited = IsDefaultLimited(categoryKey);
+            var defaultLimited = AppCategories.IsDefaultLimited(categoryKey);
             DefaultCache[pkg] = defaultLimited;
 
             result.Add(new AppUsage
@@ -192,29 +192,12 @@ public class UsageService : IUsageService
     /// Resource key of the app's category. The category is declared by the app author in the manifest;
     /// many apps (e.g. banks) have none and end up in "Other".
     /// </summary>
-    static string CategoryKey(ApplicationInfo? ai)
-    {
-        if (ai == null) return "CatOther";
-        if ((ai.Flags & (ApplicationInfoFlags)0x02000000) != 0) return "CatGames"; // FLAG_IS_GAME
-        if (!OperatingSystem.IsAndroidVersionAtLeast(26)) return "CatOther";
-
-        // Values of ApplicationInfo.CATEGORY_*
-        return (int)ai.Category switch
-        {
-            0 => "CatGames",
-            1 => "CatAudio",
-            2 => "CatVideo",
-            3 => "CatImage",
-            4 => "CatSocial",
-            5 => "CatNews",
-            6 => "CatMaps",
-            7 => "CatProductivity",
-            _ => "CatOther"   // -1 = undefined, 8 = accessibility
-        };
-    }
-
-    /// <summary>By default only games and social apps are limited.</summary>
-    static bool IsDefaultLimited(string categoryKey) => categoryKey is "CatGames" or "CatSocial";
+    static string CategoryKey(ApplicationInfo? ai) =>
+        ai == null
+            ? AppCategories.Other
+            : AppCategories.KeyFor(
+                OperatingSystem.IsAndroidVersionAtLeast(26) ? (int)ai.Category : null,
+                isGame: (ai.Flags & (ApplicationInfoFlags)0x02000000) != 0); // FLAG_IS_GAME
 
     static readonly Dictionary<string, bool> DefaultCache = new();
 
@@ -227,7 +210,7 @@ public class UsageService : IUsageService
         try
         {
             var ai = Ctx.PackageManager!.GetApplicationInfo(pkg, PackageInfoFlags.MetaData);
-            result = IsDefaultLimited(CategoryKey(ai));
+            result = AppCategories.IsDefaultLimited(CategoryKey(ai));
         }
         catch (Exception ex)
         {
@@ -247,18 +230,21 @@ public class UsageService : IUsageService
     /// </summary>
     public static (Dictionary<string, long> Totals, string? Foreground) ComputeState()
     {
-        var totals = new Dictionary<string, long>();
         var usm = (UsageStatsManager)Ctx.GetSystemService(Context.UsageStatsService)!;
 
         var now = DateTimeOffset.Now.ToUnixTimeMilliseconds();
         var start = new DateTimeOffset(DateTime.Today).ToUnixTimeMilliseconds();
 
         var events = usm.QueryEvents(start, now);
-        if (events == null) return (totals, null);
+        if (events == null) return (new(), null);
 
+        return UsageCalculator.Compute(ReadEvents(events), now);
+    }
+
+    /// <summary>Converts Android usage events to <see cref="UsageEvent"/>; only resume/pause events matter.</summary>
+    static IEnumerable<UsageEvent> ReadEvents(UsageEvents events)
+    {
         var ev = new UsageEvents.Event();
-        var resumedAt = new Dictionary<string, long>();
-
         while (events.HasNextEvent)
         {
             events.GetNextEvent(ev);
@@ -266,17 +252,9 @@ public class UsageService : IUsageService
             if (pkg == null) continue;
 
             if (ev.EventType == UsageEventType.ActivityResumed)
-                resumedAt[pkg] = ev.TimeStamp;
-            else if (ev.EventType == UsageEventType.ActivityPaused && resumedAt.Remove(pkg, out var s))
-                totals[pkg] = totals.GetValueOrDefault(pkg) + (ev.TimeStamp - s);
+                yield return new UsageEvent(pkg, true, ev.TimeStamp);
+            else if (ev.EventType == UsageEventType.ActivityPaused)
+                yield return new UsageEvent(pkg, false, ev.TimeStamp);
         }
-
-        // Apps that are still resumed; the most recently resumed one is in the foreground
-        string? foreground = resumedAt.Count > 0 ? resumedAt.MaxBy(kv => kv.Value).Key : null;
-
-        foreach (var (pkg, s) in resumedAt)
-            totals[pkg] = totals.GetValueOrDefault(pkg) + (now - s);
-
-        return (totals, foreground);
     }
 }
