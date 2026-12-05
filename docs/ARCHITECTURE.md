@@ -83,9 +83,11 @@ An app counts as **limited** (`UsageService.IsLimited`) when it:
 3. is limited by the user's choice in `AppPolicy`, or — if the user never chose — its category is
    *Games* or *Social*.
 
-Today's usage (`UsageService.ComputeState` → `UsageCalculator.Compute`) is computed by replaying `UsageEvents` since midnight and
-summing the intervals between `ActivityResumed` and `ActivityPaused`. Apps still resumed at the end
-are counted up to *now*; the most recently resumed one is reported as the foreground app.
+Today's usage (`UsageService.ComputeState` → `UsageCalculator.Compute`) is computed by replaying
+`UsageEvents` since midnight. Several apps can be resumed at once (split screen, pop-up or minimized
+windows; an app moved to a small window is often never paused), so at any moment only **one** app
+accrues time: the most recently resumed app that is still resumed. When it pauses, time goes back to
+the previously resumed app that is still open. That app is also reported as the foreground app.
 
 ## Blocking (`BlockerService`)
 

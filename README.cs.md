@@ -34,7 +34,7 @@ Trénovací aplikace (ty z pravidel) se do rozpočtu nikdy nepočítají a telef
 | Oblast | Řešení |
 | --- | --- |
 | Framework | .NET MAUI (`net10.0-android`), C# |
-| Data o využití | `UsageStatsManager.QueryEvents` (součet `ActivityResumed` / `ActivityPaused`) |
+| Data o využití | `UsageStatsManager.QueryEvents` (`ActivityResumed` / `ActivityPaused`, čas dostává jen právě používaná aplikace) |
 | Blokování | `AccessibilityService` (`TYPE_WINDOW_STATE_CHANGED`) |
 | Úložiště | MAUI `Preferences` (JSON pro pravidla, skupiny a volby u aplikací) |
 | Oznámení | Standardní `Notification.Builder`, bez dalších NuGet balíčků |

@@ -34,7 +34,7 @@ Training apps (the ones used in rules) never count against the budget, and phone
 | Area | Choice |
 | --- | --- |
 | Framework | .NET MAUI (`net10.0-android`), C# |
-| Usage data | `UsageStatsManager.QueryEvents` (summing `ActivityResumed` / `ActivityPaused`) |
+| Usage data | `UsageStatsManager.QueryEvents` (`ActivityResumed` / `ActivityPaused`, time goes only to the app in use) |
 | Blocking | `AccessibilityService` (`TYPE_WINDOW_STATE_CHANGED`) |
 | Storage | MAUI `Preferences` (JSON for rules, groups and per-app choices) |
 | Notification | Platform `Notification.Builder`, no extra NuGet packages |
