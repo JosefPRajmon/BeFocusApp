@@ -1,51 +1,60 @@
-using System.Text.Json;
 using FocusApp.Models;
 
 namespace FocusApp.Services;
 
-// Zatím v Preferences jako JSON. Později jde vyměnit za SQLite.
+/// <summary>
+/// Persists the reward rules, the daily base budget and the user-defined order of training apps.
+/// Stored in <see cref="Preferences"/> as JSON for now; can be swapped for SQLite later.
+/// </summary>
 public static class RuleStore
 {
     const string RulesKey = "rules_json";
     const string BaseKey = "base_minutes";
     const string OrderKey = "rule_order_json";
 
+    /// <summary>Daily budget for limited apps in minutes, before any rewards. Defaults to 30.</summary>
     public static int BaseMinutes
     {
         get => Preferences.Get(BaseKey, 30);
         set => Preferences.Set(BaseKey, value);
     }
 
-    public static List<Rule> Load()
+    /// <summary>Loads all rules.</summary>
+    public static List<Rule> Load() => PrefsJson.Load<List<Rule>>(RulesKey);
+
+    /// <summary>Replaces all stored rules.</summary>
+    public static void Save(List<Rule> rules) => PrefsJson.Save(RulesKey, rules);
+
+    /// <summary>Packages of all training apps (apps that appear as a rule trigger).</summary>
+    public static HashSet<string> TriggerPackages() => Load().Select(r => r.TriggerPackage).ToHashSet();
+
+    /// <summary>
+    /// Rules grouped by training app, with groups in the user's order (see <see cref="Move"/>)
+    /// and rules inside a group sorted by their trigger threshold.
+    /// Used by both the rules page and the status notification so they always agree.
+    /// </summary>
+    public static List<IGrouping<string, Rule>> LoadGrouped()
     {
-        var json = Preferences.Get(RulesKey, "");
-        if (string.IsNullOrEmpty(json)) return new();
-        try { return JsonSerializer.Deserialize<List<Rule>>(json) ?? new(); }
-        catch { return new(); }
+        var rules = Load();
+        var order = OrderedPackages(rules);
+        return rules
+            .OrderBy(r => r.TriggerMinutes)
+            .GroupBy(r => r.TriggerPackage)
+            .OrderBy(g => order.IndexOf(g.Key))
+            .ToList();
     }
 
-    public static void Save(List<Rule> rules) =>
-        Preferences.Set(RulesKey, JsonSerializer.Serialize(rules));
+    // ----- Order of training apps (rules page and notification) -----
 
-    // ----- Pořadí trénovacích aplikací (stránka pravidel i oznámení) -----
-
-    static List<string> LoadOrder()
-    {
-        var json = Preferences.Get(OrderKey, "");
-        if (string.IsNullOrEmpty(json)) return new();
-        try { return JsonSerializer.Deserialize<List<string>>(json) ?? new(); }
-        catch { return new(); }
-    }
-
-    // Balíčky z pravidel v pořadí podle uživatele; nové aplikace se řadí na konec
-    public static List<string> OrderedPackages(IEnumerable<Rule> rules)
+    /// <summary>Packages from <paramref name="rules"/> in the user's order; apps not yet ordered go last.</summary>
+    static List<string> OrderedPackages(IEnumerable<Rule> rules)
     {
         var present = rules.Select(r => r.TriggerPackage).Distinct().ToList();
-        var saved = LoadOrder().Where(p => present.Contains(p)).ToList();
+        var saved = PrefsJson.Load<List<string>>(OrderKey).Where(present.Contains).ToList();
         return saved.Concat(present.Where(p => !saved.Contains(p))).ToList();
     }
 
-    // delta = -1 nahoru, +1 dolů
+    /// <summary>Moves a training app one position in the order: <paramref name="delta"/> = -1 up, +1 down.</summary>
     public static void Move(string pkg, int delta)
     {
         var order = OrderedPackages(Load());
@@ -54,6 +63,6 @@ public static class RuleStore
         if (i < 0 || j < 0 || j >= order.Count) return;
 
         (order[i], order[j]) = (order[j], order[i]);
-        Preferences.Set(OrderKey, JsonSerializer.Serialize(order));
+        PrefsJson.Save(OrderKey, order);
     }
 }

@@ -5,6 +5,10 @@ using FocusApp.Services;
 
 namespace FocusApp;
 
+/// <summary>
+/// Rules screen: base budget, adding/removing reward rules and ordering training apps.
+/// Everything is read-only while settings are locked.
+/// </summary>
 public partial class RulesPage : ContentPage
 {
     readonly IUsageService _usage;
@@ -19,14 +23,11 @@ public partial class RulesPage : ContentPage
         Reload();
     }
 
+    /// <summary>Reloads the rule list and the status line (remaining time, lock, warnings).</summary>
     void Reload()
     {
-        var rules = RuleStore.Load();
-        var order = RuleStore.OrderedPackages(rules);
-        RuleList.ItemsSource = rules
-            .GroupBy(r => r.TriggerPackage)
-            .OrderBy(g => order.IndexOf(g.Key))
-            .Select(g => new RuleGroup(g.First().TriggerName, g.Key, g.OrderBy(r => r.TriggerMinutes)))
+        RuleList.ItemsSource = RuleStore.LoadGrouped()
+            .Select(g => new RuleGroup(g.First().TriggerName, g.Key, g))
             .ToList();
 
         var rem = _usage.GetRemaining();
