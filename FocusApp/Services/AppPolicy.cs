@@ -14,9 +14,12 @@ public static class AppPolicy
     static Dictionary<string, bool>? _cache;
 
     /// <summary>All explicit choices (package name → limited), loaded once and cached.</summary>
-    static Dictionary<string, bool> All() => _cache ??= PrefsJson.Load<Dictionary<string, bool>>(Key);
+    static Dictionary<string, bool> All() => _cache ??= AppStorage.LoadJson<Dictionary<string, bool>>(Key);
 
-    static void Save() => PrefsJson.Save(Key, All());
+    /// <summary>Drops the in-memory cache so the next read comes from storage.</summary>
+    internal static void ResetCache() => _cache = null;
+
+    static void Save() => AppStorage.SaveJson(Key, All());
 
     /// <summary>The user's explicit choice for a package, or <c>null</c> if the user never chose.</summary>
     public static bool? GetExplicit(string pkg) => All().TryGetValue(pkg, out var v) ? v : null;

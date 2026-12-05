@@ -9,7 +9,7 @@ public static class GroupStore
     const string Key = "group_overrides_json";
 
     /// <summary>All custom assignments (package name → group name).</summary>
-    public static Dictionary<string, string> LoadAll() => PrefsJson.Load<Dictionary<string, string>>(Key);
+    public static Dictionary<string, string> LoadAll() => AppStorage.LoadJson<Dictionary<string, string>>(Key);
 
     /// <summary>
     /// Moves an app into a custom group. Passing <c>null</c> or a blank name returns it to its automatic group.
@@ -18,6 +18,6 @@ public static class GroupStore
     {
         var all = LoadAll();
         if (string.IsNullOrWhiteSpace(group)) all.Remove(pkg); else all[pkg] = group.Trim();
-        PrefsJson.Save(Key, all);
+        AppStorage.SaveJson(Key, all);
     }
 }

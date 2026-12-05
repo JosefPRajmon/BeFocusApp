@@ -51,7 +51,9 @@ FocusApp/
 │   ├── AppPolicy.cs        per-app limit choices and category defaults
 │   ├── GroupStore.cs       custom groups
 │   ├── SetupState.cs       first-run setup flag
-│   └── PrefsJson.cs        JSON helper over MAUI Preferences
+│   ├── UsageCalculator.cs  today's time per app from resume/pause events
+│   ├── AppCategories.cs    Android category → group, default limits
+│   └── AppStorage.cs       single gateway to MAUI Preferences (JSON helpers)
 ├── Interface/            IUsageService, INotificationService (platform abstractions)
 ├── Platforms/Android/    Android implementations
 │   ├── UsageService.cs     usage events, app list, icons, categories
@@ -88,6 +90,18 @@ Requirements: Visual Studio with the .NET MAUI workload and the .NET SDK matchin
 3. In the app, allow usage access and turn on the **Focus blocker** service in Accessibility settings.
 4. Pick limited apps, add your rules and press **Save and start**.
 
+## Tests
+
+Unit tests (xUnit) live in `FocusApp.Tests/` and cover all platform-independent code: budget calculation, rule storage and order, per-app policy, groups, setup state, usage-event replay, categories, models and localization (including a check that Czech has the same keys and placeholders as English).
+
+The app project also targets plain `net10.0` (no platform code) so the tests can reference it directly, without a separate class library. Storage is swapped for an in-memory store in tests.
+
+```
+dotnet test FocusApp.Tests
+```
+
+Or use Test Explorer in Visual Studio.
+
 ## Known limitations
 
 - Android always lets the user turn off an accessibility service or uninstall an app, and apps may not prevent it. The settings lock only applies inside the app.
@@ -98,7 +112,6 @@ Requirements: Visual Studio with the .NET MAUI workload and the .NET SDK matchin
 ## Roadmap
 
 - Loosening changes take effect only at midnight
-- Unit tests for the rule engine and policies
 - Google Play in-app update check and review prompt
 - DNS/VPN-based blocking of selected domains instead of whole apps
 - A local API so other apps can award points

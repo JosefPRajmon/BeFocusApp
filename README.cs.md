@@ -51,7 +51,9 @@ FocusApp/
 │   ├── AppPolicy.cs        volby omezení u aplikací a výchozí podle kategorie
 │   ├── GroupStore.cs       vlastní skupiny
 │   ├── SetupState.cs       příznak dokončeného úvodního nastavení
-│   └── PrefsJson.cs        pomocník pro JSON v MAUI Preferences
+│   ├── UsageCalculator.cs  dnešní čas aplikací z událostí resume/pause
+│   ├── AppCategories.cs    kategorie Androidu → skupina, výchozí omezení
+│   └── AppStorage.cs       jediný přístup k MAUI Preferences (JSON pomocníci)
 ├── Interface/            IUsageService, INotificationService (abstrakce platformy)
 ├── Platforms/Android/    Implementace pro Android
 │   ├── UsageService.cs     události využití, seznam aplikací, ikony, kategorie
@@ -86,6 +88,18 @@ Požadavky: Visual Studio s úlohou .NET MAUI a .NET SDK odpovídající `net10.
 3. V aplikaci povol přístup k využití a v Přístupnosti zapni službu **Focus blokátor**.
 4. Vyber omezené aplikace, přidej pravidla a dej **Uložit a spustit**.
 
+## Testy
+
+Unit testy (xUnit) jsou ve složce `FocusApp.Tests/` a pokrývají veškerý kód nezávislý na platformě: výpočet rozpočtu, ukládání a pořadí pravidel, volby u aplikací, skupiny, úvodní nastavení, zpracování událostí využití, kategorie, modely a lokalizaci (včetně kontroly, že čeština má stejné klíče a zástupné symboly jako angličtina).
+
+Aplikační projekt cílí i na čistý `net10.0` (bez kódu platformy), takže na něj testy odkazují přímo bez samostatné knihovny. Úložiště se v testech nahrazuje úložištěm v paměti.
+
+```
+dotnet test FocusApp.Tests
+```
+
+Nebo přes Test Explorer ve Visual Studiu.
+
 ## Známá omezení
 
 - Android vždy dovolí uživateli vypnout službu přístupnosti nebo odinstalovat aplikaci a aplikace tomu nesmí bránit. Zámek nastavení platí jen uvnitř aplikace.
@@ -96,7 +110,6 @@ Požadavky: Visual Studio s úlohou .NET MAUI a .NET SDK odpovídající `net10.
 ## Plány
 
 - Uvolňující změny nastavení se projeví až o půlnoci
-- Unit testy pro RuleEngine a pravidla
 - Kontrola aktualizace a výzva k hodnocení přes Google Play
 - Blokování vybraných domén přes DNS/VPN místo celých aplikací
 - Lokální API, aby jiné aplikace mohly přidávat body

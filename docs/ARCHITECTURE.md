@@ -13,7 +13,8 @@ see the [README](../README.md).
 │ Interfaces         IUsageService, INotificationService        │
 ├───────────────────────────────────────────────────────────────┤
 │ Core (no Android)  RuleEngine, RuleStore, AppPolicy,          │
-│                    GroupStore, SetupState, PrefsJson, Models  │
+│                    GroupStore, SetupState, AppStorage,        │
+│                    UsageCalculator, AppCategories, Models     │
 ├───────────────────────────────────────────────────────────────┤
 │ Android            UsageService, BlockerService,              │
 │                    StatusNotifier                             │
@@ -48,7 +49,9 @@ see the [README](../README.md).
 | `AppPolicy` | The user's explicit *limited / not limited* choice per app, with fallback to the category default. Cached in memory. |
 | `GroupStore` | Custom group assignment (package → group name). |
 | `SetupState` | Whether the first-run setup is finished. Before that nothing is blocked or locked. |
-| `PrefsJson` | Shared helper that loads/saves JSON values in MAUI `Preferences` with a safe fallback. |
+| `AppStorage` | The single gateway to MAUI `Preferences`: plain values and JSON with a safe fallback. Tests replace its backing store with an in-memory one. |
+| `UsageCalculator` | Turns resume/pause events into foreground time per app and finds the foreground app. |
+| `AppCategories` | Maps Android category codes to group keys and decides which categories are limited by default. |
 
 ### Android
 
@@ -80,7 +83,7 @@ An app counts as **limited** (`UsageService.IsLimited`) when it:
 3. is limited by the user's choice in `AppPolicy`, or — if the user never chose — its category is
    *Games* or *Social*.
 
-Today's usage (`UsageService.ComputeState`) is computed by replaying `UsageEvents` since midnight and
+Today's usage (`UsageService.ComputeState` → `UsageCalculator.Compute`) is computed by replaying `UsageEvents` since midnight and
 summing the intervals between `ActivityResumed` and `ActivityPaused`. Apps still resumed at the end
 are counted up to *now*; the most recently resumed one is reported as the foreground app.
 
@@ -135,3 +138,16 @@ accessibility service label/description are in `Platforms/Android/Resources/valu
 - Anything that needs Android APIs → `Platforms/Android/`, exposed to the UI through an interface in
   `Interface/` and registered in `MauiProgram.cs`.
 - New UI text → add the key to **both** `.resx` files.
+
+## Testing
+
+`FocusApp.Tests` (xUnit) references the app project directly. To make that possible without a
+separate class library, `FocusApp.csproj` also targets plain `net10.0`; that build contains no
+`Platforms/` code and is used only by the tests.
+
+- All storage goes through `AppStorage`, so each test gets a fresh `InMemoryPreferences`
+  (`StorageTestBase`). Because the stores are static, test parallelization is disabled.
+- Android-only logic is kept thin: the parts worth testing (usage-event replay, category mapping)
+  live in `UsageCalculator` and `AppCategories` and are tested there.
+- `UsageService`, `BlockerService`, `StatusNotifier` and the XAML pages need a device and are not
+  covered by unit tests.
