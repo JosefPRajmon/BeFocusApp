@@ -556,15 +556,6 @@ namespace FocusApp.Resources.Strings {
         }
         
         /// <summary>
-        ///   Vyhledá lokalizovaný řetězec podobný Today.
-        /// </summary>
-        internal static string TitleToday {
-            get {
-                return ResourceManager.GetString("TitleToday", resourceCulture);
-            }
-        }
-        
-        /// <summary>
         ///   Vyhledá lokalizovaný řetězec podobný Limit used up. Complete your rules to get more time..
         /// </summary>
         internal static string ToastLimitReached {
@@ -597,33 +588,6 @@ namespace FocusApp.Resources.Strings {
         internal static string TriggerPlaceholder {
             get {
                 return ResourceManager.GetString("TriggerPlaceholder", resourceCulture);
-            }
-        }
-        
-        /// <summary>
-        ///   Vyhledá lokalizovaný řetězec podobný Update.
-        /// </summary>
-        internal static string Update {
-            get {
-                return ResourceManager.GetString("Update", resourceCulture);
-            }
-        }
-        
-        /// <summary>
-        ///   Vyhledá lokalizovaný řetězec podobný A newer version of the app is available on Google Play..
-        /// </summary>
-        internal static string UpdateMessage {
-            get {
-                return ResourceManager.GetString("UpdateMessage", resourceCulture);
-            }
-        }
-        
-        /// <summary>
-        ///   Vyhledá lokalizovaný řetězec podobný New version.
-        /// </summary>
-        internal static string UpdateTitle {
-            get {
-                return ResourceManager.GetString("UpdateTitle", resourceCulture);
             }
         }
     }

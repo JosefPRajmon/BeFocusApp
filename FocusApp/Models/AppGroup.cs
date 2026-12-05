@@ -1,15 +1,20 @@
 namespace FocusApp.Models;
 
-// Skupina aplikací v hlavním seznamu (hlavička s názvem, součtem času a společným přepínačem)
+/// <summary>
+/// A group of apps in the main list: header with the group name, total time and a shared switch.
+/// </summary>
 public class AppGroup : List<AppUsage>
 {
     public string Name { get; }
     public AppGroup(string name, IEnumerable<AppUsage> items) : base(items) => Name = name;
 
+    /// <summary>Total time of all apps in the group today.</summary>
     public TimeSpan Total => TimeSpan.FromTicks(this.Sum(a => a.Time.Ticks));
-    public string TotalText => Total.TotalMinutes < 1 ? "<1 min" : $"{(int)Total.TotalHours} h {Total.Minutes} min";
+    public string TotalText => TimeFormat.Duration(Total);
 
-    // true = všechny aplikace ve skupině jsou omezené
+    /// <summary><c>true</c> = every app in the group is limited.</summary>
     public bool Limited { get; set; }
+
+    /// <summary><c>false</c> = settings are locked (budget used up).</summary>
     public bool CanEdit { get; set; } = true;
 }

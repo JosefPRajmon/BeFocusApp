@@ -2,12 +2,19 @@ using FocusApp.Models;
 
 namespace FocusApp.Services;
 
-// Pokrok u jedné trénovací aplikace: kolik dnes odběhla minut a které pravidlo je nejbližší (null = vše splněno)
+/// <summary>
+/// Progress of one training app: minutes used today and the nearest unmet rule
+/// (<see cref="Next"/> is <c>null</c> when all of its rules are fulfilled).
+/// </summary>
 public record AppProgress(string Package, string Name, int UsedMinutes, Rule? Next);
 
-// Čistá logika bez Androidu: z dnešních časů (ms na balíček) spočítá, kolik minut zbývá.
+/// <summary>
+/// Platform-independent budget calculation. Works on today's usage per package in milliseconds:
+/// <c>remaining = base budget + rewards of fulfilled rules − time in limited apps</c>.
+/// </summary>
 public static class RuleEngine
 {
+    /// <summary>Base budget plus the rewards of all rules fulfilled today, in minutes.</summary>
     public static int EarnedMinutes(IReadOnlyDictionary<string, long> totalsMs)
     {
         var earned = RuleStore.BaseMinutes;
@@ -17,11 +24,15 @@ public static class RuleEngine
         return earned;
     }
 
-    // isLimited rozhoduje platforma (výjimky, systémové aplikace...)
+    /// <summary>
+    /// Time left today. Negative when the budget is overspent.
+    /// </summary>
+    /// <param name="totalsMs">Today's foreground time per package in milliseconds.</param>
+    /// <param name="isLimited">Platform decision whether a package counts against the budget (user choice, system apps...).</param>
     public static TimeSpan Remaining(IReadOnlyDictionary<string, long> totalsMs, Func<string, bool> isLimited)
     {
-        // Trénovací aplikace se do spotřeby nepočítají
-        var triggers = RuleStore.Load().Select(r => r.TriggerPackage).ToHashSet();
+        // Training apps never count against the budget
+        var triggers = RuleStore.TriggerPackages();
         var usedMs = totalsMs
             .Where(kv => !triggers.Contains(kv.Key) && isLimited(kv.Key))
             .Sum(kv => kv.Value);
@@ -29,21 +40,16 @@ public static class RuleEngine
         return TimeSpan.FromMinutes(EarnedMinutes(totalsMs)) - TimeSpan.FromMilliseconds(usedMs);
     }
 
-    // Pro každou trénovací aplikaci nejbližší nesplněné pravidlo; pořadí aplikací určuje uživatel (RuleStore.Move)
-    public static List<AppProgress> Progress(IReadOnlyDictionary<string, long> totalsMs)
-    {
-        var rules = RuleStore.Load();
-        var order = RuleStore.OrderedPackages(rules);
-
-        return rules
-            .GroupBy(r => r.TriggerPackage)
+    /// <summary>
+    /// For each training app, the nearest unmet rule. Apps are in the user's order (see <see cref="RuleStore.Move"/>).
+    /// </summary>
+    public static List<AppProgress> Progress(IReadOnlyDictionary<string, long> totalsMs) =>
+        RuleStore.LoadGrouped()
             .Select(g =>
             {
                 var used = (int)(totalsMs.GetValueOrDefault(g.Key) / 60_000L);
-                var next = g.Where(r => used < r.TriggerMinutes).OrderBy(r => r.TriggerMinutes).FirstOrDefault();
+                var next = g.FirstOrDefault(r => used < r.TriggerMinutes); // group is sorted by threshold
                 return new AppProgress(g.Key, g.First().TriggerName, used, next);
             })
-            .OrderBy(p => order.IndexOf(p.Package))
             .ToList();
-    }
 }

@@ -14,11 +14,15 @@ using FocusApp.Services;
 
 namespace FocusApp.Platforms.Android;
 
+/// <summary>
+/// Android implementation of <see cref="IUsageService"/>. Its static members are also used by
+/// <see cref="BlockerService"/> and <see cref="StatusNotifier"/>, which run outside of MAUI DI.
+/// </summary>
 public class UsageService : IUsageService
 {
     static Context Ctx => global::Android.App.Application.Context;
 
-    // ---------- Oprávnění ----------
+    // ---------- Permissions ----------
 
     public bool HasUsagePermission()
     {
@@ -45,12 +49,13 @@ public class UsageService : IUsageService
             && enabled.Contains("BlockerService", StringComparison.OrdinalIgnoreCase);
     }
 
-    // ---------- Co se nikdy neblokuje ----------
+    // ---------- What is never blocked ----------
 
-    static HashSet<string>? _system;   // vše, co je vždy vyňaté
-    static HashSet<string>? _overlays; // systémové UI a klávesnice: události z nich ignorujeme
+    static HashSet<string>? _system;   // everything that is always exempt
+    static HashSet<string>? _overlays; // system UI and keyboards: their events are ignored
     static DateTime _cachedAt;
 
+    /// <summary>Rebuilds the exempt sets (launcher, dialer, SMS, keyboards...) at most every 5 minutes.</summary>
     static void RefreshSystemSets()
     {
         if (_system != null && DateTime.UtcNow - _cachedAt < TimeSpan.FromMinutes(5)) return;
@@ -69,18 +74,18 @@ public class UsageService : IUsageService
 
         try
         {
-            // Launcher (plocha)
+            // Launcher (home screen)
             var home = new Intent(Intent.ActionMain).AddCategory(Intent.CategoryHome);
             var homePkg = pm.ResolveActivity(home, PackageInfoFlags.MatchDefaultOnly)?.ActivityInfo?.PackageName;
             if (homePkg != null) system.Add(homePkg);
 
-            // Telefon a SMS
+            // Phone and SMS
             var dialer = ((TelecomManager?)Ctx.GetSystemService(Context.TelecomService))?.DefaultDialerPackage;
             if (dialer != null) system.Add(dialer);
             var sms = Telephony.Sms.GetDefaultSmsPackage(Ctx);
             if (sms != null) system.Add(sms);
 
-            // Klávesnice
+            // Keyboards
             var imm = (InputMethodManager?)Ctx.GetSystemService(Context.InputMethodService);
             if (imm?.EnabledInputMethodList != null)
                 foreach (var im in imm.EnabledInputMethodList)
@@ -97,19 +102,24 @@ public class UsageService : IUsageService
         _cachedAt = DateTime.UtcNow;
     }
 
+    /// <summary>System UI or a keyboard: not an app the user opened.</summary>
     public static bool IsOverlay(string pkg) { RefreshSystemSets(); return _overlays!.Contains(pkg); }
+
+    /// <summary>Never limited or listed: this app, settings, launcher, phone, SMS, keyboards...</summary>
     public static bool IsSystemExempt(string pkg) { RefreshSystemSets(); return _system!.Contains(pkg); }
 
     static bool IsLaunchable(string pkg) =>
         Ctx.PackageManager!.GetLaunchIntentForPackage(pkg) != null;
 
-    // Omezená = spustitelná, nesystémová aplikace, kterou uživatel omezil (nebo je ve výchozí kategorii)
+    /// <summary>
+    /// Limited = a launchable, non-system app that the user limited (or that is limited by its category default).
+    /// </summary>
     public static bool IsLimited(string pkg) =>
-        IsLaunchable(pkg) && !IsSystemExempt(pkg) && (AppPolicy.GetExplicit(pkg) ?? DefaultLimitedFor(pkg));
+        IsLaunchable(pkg) && !IsSystemExempt(pkg) && AppPolicy.IsLimited(pkg, DefaultLimitedFor(pkg));
 
     public bool IsLocked() => SetupState.IsComplete && GetRemaining() <= TimeSpan.Zero;
 
-    // ---------- Čas a seznam ----------
+    // ---------- Time and app list ----------
 
     public TimeSpan GetRemaining() => RuleEngine.Remaining(ComputeTotals(), IsLimited);
 
@@ -125,7 +135,7 @@ public class UsageService : IUsageService
         foreach (var ri in pm.QueryIntentActivities(launcher, PackageInfoFlags.MatchAll))
         {
             var pkg = ri.ActivityInfo?.PackageName;
-            if (pkg == null || IsSystemExempt(pkg)) continue; // plocha, telefon, SMS, nastavení v seznamu nechceme
+            if (pkg == null || IsSystemExempt(pkg)) continue; // launcher, phone, SMS and settings are not listed
 
             var categoryKey = CategoryKey(ri.ActivityInfo?.ApplicationInfo);
             var category = Strings.Get(categoryKey);
@@ -138,7 +148,7 @@ public class UsageService : IUsageService
                 Name = ri.LoadLabel(pm)?.ToString() ?? pkg,
                 Time = TimeSpan.FromMilliseconds(totals.GetValueOrDefault(pkg)),
                 DefaultLimited = defaultLimited,
-                Limited = AppPolicy.GetExplicit(pkg) ?? defaultLimited,
+                Limited = AppPolicy.IsLimited(pkg, defaultLimited),
                 Category = category,
                 Group = overrides.GetValueOrDefault(pkg) ?? category,
                 IconBytes = LoadIcon(pm, pkg)
@@ -150,7 +160,7 @@ public class UsageService : IUsageService
 
     static readonly Dictionary<string, byte[]?> IconCache = new();
 
-    // Ikonu vykreslíme do bitmapy (adaptivní ikony nejsou BitmapDrawable) a uložíme jako PNG
+    /// <summary>Renders the app icon into a bitmap (adaptive icons are not BitmapDrawable) and returns PNG bytes. Cached.</summary>
     static byte[]? LoadIcon(PackageManager pm, string pkg)
     {
         if (IconCache.TryGetValue(pkg, out var cached)) return cached;
@@ -178,14 +188,17 @@ public class UsageService : IUsageService
         return bytes;
     }
 
-    // Kategorii si určuje autor aplikace v manifestu; hodně aplikací (třeba banky) ji nemá a spadne do "Ostatní"
+    /// <summary>
+    /// Resource key of the app's category. The category is declared by the app author in the manifest;
+    /// many apps (e.g. banks) have none and end up in "Other".
+    /// </summary>
     static string CategoryKey(ApplicationInfo? ai)
     {
         if (ai == null) return "CatOther";
         if ((ai.Flags & (ApplicationInfoFlags)0x02000000) != 0) return "CatGames"; // FLAG_IS_GAME
         if (!OperatingSystem.IsAndroidVersionAtLeast(26)) return "CatOther";
 
-        // Hodnoty z ApplicationInfo.CATEGORY_*
+        // Values of ApplicationInfo.CATEGORY_*
         return (int)ai.Category switch
         {
             0 => "CatGames",
@@ -196,15 +209,16 @@ public class UsageService : IUsageService
             5 => "CatNews",
             6 => "CatMaps",
             7 => "CatProductivity",
-            _ => "CatOther"   // -1 = bez kategorie, 8 = Přístupnost
+            _ => "CatOther"   // -1 = undefined, 8 = accessibility
         };
     }
 
-    // Ve výchozím stavu se omezují jen hry a sociální sítě
+    /// <summary>By default only games and social apps are limited.</summary>
     static bool IsDefaultLimited(string categoryKey) => categoryKey is "CatGames" or "CatSocial";
 
     static readonly Dictionary<string, bool> DefaultCache = new();
 
+    /// <summary>Category default for a package, cached (filled by <see cref="GetTodayUsage"/> or looked up on demand).</summary>
     static bool DefaultLimitedFor(string pkg)
     {
         if (DefaultCache.TryGetValue(pkg, out var cached)) return cached;
@@ -224,7 +238,14 @@ public class UsageService : IUsageService
         return result;
     }
 
-    public static Dictionary<string, long> ComputeTotals()
+    /// <summary>Today's foreground time per package in milliseconds.</summary>
+    public static Dictionary<string, long> ComputeTotals() => ComputeState().Totals;
+
+    /// <summary>
+    /// Replays today's usage events. <c>Totals</c> = foreground time per package in ms;
+    /// <c>Foreground</c> = the app currently in the foreground (<c>null</c> e.g. while the screen is off).
+    /// </summary>
+    public static (Dictionary<string, long> Totals, string? Foreground) ComputeState()
     {
         var totals = new Dictionary<string, long>();
         var usm = (UsageStatsManager)Ctx.GetSystemService(Context.UsageStatsService)!;
@@ -233,7 +254,7 @@ public class UsageService : IUsageService
         var start = new DateTimeOffset(DateTime.Today).ToUnixTimeMilliseconds();
 
         var events = usm.QueryEvents(start, now);
-        if (events == null) return totals;
+        if (events == null) return (totals, null);
 
         var ev = new UsageEvents.Event();
         var resumedAt = new Dictionary<string, long>();
@@ -250,9 +271,12 @@ public class UsageService : IUsageService
                 totals[pkg] = totals.GetValueOrDefault(pkg) + (ev.TimeStamp - s);
         }
 
+        // Apps that are still resumed; the most recently resumed one is in the foreground
+        string? foreground = resumedAt.Count > 0 ? resumedAt.MaxBy(kv => kv.Value).Key : null;
+
         foreach (var (pkg, s) in resumedAt)
             totals[pkg] = totals.GetValueOrDefault(pkg) + (now - s);
 
-        return totals;
+        return (totals, foreground);
     }
 }

@@ -7,8 +7,10 @@ using FocusApp.Services;
 
 namespace FocusApp.Platforms.Android;
 
-// Stálé oznámení: zbývající minuty + nejbližší pravidlo u každé trénovací aplikace.
-// Používá jen standardní Android API (žádné AndroidX / NuGet balíčky navíc).
+/// <summary>
+/// Persistent notification: minutes remaining plus the nearest rule for each training app.
+/// Uses only the standard Android API (no AndroidX or extra NuGet packages).
+/// </summary>
 public class StatusNotifier : INotificationService
 {
     const string ChannelId = "focus_status";
@@ -16,6 +18,7 @@ public class StatusNotifier : INotificationService
     const string PostNotifications = "android.permission.POST_NOTIFICATIONS";
 
     static Context Ctx => global::Android.App.Application.Context;
+    static NotificationManager? Manager => (NotificationManager?)Ctx.GetSystemService(Context.NotificationService);
 
     public StatusNotifier() => EnsureChannel();
 
@@ -33,12 +36,10 @@ public class StatusNotifier : INotificationService
         activity.RequestPermissions(new[] { PostNotifications }, 1001);
     }
 
-    public void Refresh() => Update();
+    /// <summary>Removes the notification (e.g. when the blocker service stops).</summary>
+    public void Cancel() => Manager?.Cancel(NotifId);
 
-    public void Cancel() =>
-        ((NotificationManager?)Ctx.GetSystemService(Context.NotificationService))?.Cancel(NotifId);
-
-    public void Update()
+    public void Refresh()
     {
         if (!HasPermission()) return;
         if (!SetupState.IsComplete) { Cancel(); return; }
@@ -55,11 +56,11 @@ public class StatusNotifier : INotificationService
             ? Strings.Get("NotifDone", p.Name)
             : Strings.Get("NotifNext", p.Name, p.UsedMinutes, p.Next.TriggerMinutes, p.Next.RewardMinutes);
 
-        // Řádky jsou v pořadí, které si uživatel nastavil na stránce pravidel
+        // Lines are in the order the user set on the rules page
         var lines = progress.Select(Line).ToList();
         if (lines.Count == 0) lines.Add(Strings.Get("NotifNoRules"));
 
-        // Souhrn a ťuknutí patří první aplikaci (v pořadí uživatele), která má ještě nesplněné pravidlo
+        // The summary line and the tap action belong to the first app (in the user's order) with an unmet rule
         var unmet = progress.Where(p => p.Next != null).ToList();
         var summary = unmet.Count > 0 ? Line(unmet[0]) : lines[0];
         var target = unmet.FirstOrDefault()?.Package ?? Ctx.PackageName!;
@@ -82,7 +83,7 @@ public class StatusNotifier : INotificationService
         var content = Launch(target, 0);
         if (content != null) builder.SetContentIntent(content);
 
-        // Tlačítka pro nesplněné trénovací aplikace (max. 3)
+        // Action buttons for training apps with unmet rules (Android shows max. 3)
         if (OperatingSystem.IsAndroidVersionAtLeast(23))
         {
             var req = 1;
@@ -97,9 +98,10 @@ public class StatusNotifier : INotificationService
             }
         }
 
-        ((NotificationManager?)Ctx.GetSystemService(Context.NotificationService))?.Notify(NotifId, builder.Build());
+        Manager?.Notify(NotifId, builder.Build());
     }
 
+    /// <summary>Intent that opens <paramref name="pkg"/>; <c>null</c> if the app has no launcher activity.</summary>
     static PendingIntent? Launch(string pkg, int requestCode)
     {
         var intent = Ctx.PackageManager?.GetLaunchIntentForPackage(pkg);
@@ -123,6 +125,6 @@ public class StatusNotifier : INotificationService
             Description = Strings.Get("NotifChannelDesc")
         };
         channel.SetShowBadge(false);
-        ((NotificationManager?)Ctx.GetSystemService(Context.NotificationService))?.CreateNotificationChannel(channel);
+        Manager?.CreateNotificationChannel(channel);
     }
 }

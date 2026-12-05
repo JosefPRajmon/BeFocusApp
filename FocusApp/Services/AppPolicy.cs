@@ -1,53 +1,39 @@
-using System.Text.Json;
 using FocusApp.Models;
 
 namespace FocusApp.Services;
 
-// Uživatelova výslovná volba u aplikace: omezit / neomezit.
-// Aplikace bez volby se řídí výchozím nastavením (hry a sociální sítě jsou omezené).
+/// <summary>
+/// The user's explicit per-app choice: limited or not limited.
+/// Apps without a choice fall back to the category default (games and social apps are limited).
+/// </summary>
 public static class AppPolicy
 {
+    // The key name is historical (it used to hold a list of exempt packages); kept so existing data survives.
     const string Key = "exempt_packages";
 
-    static HashSet<string> Load() =>
-        Preferences.Get(Key, "").Split('|', StringSplitOptions.RemoveEmptyEntries).ToHashSet();
-
-    public static bool IsExempt(string pkg) => Load().Contains(pkg);
-
-    public static void SetExempt(string pkg, bool exempt)
-    {
-        var set = Load();
-        if (exempt) set.Add(pkg); else set.Remove(pkg);
-        Preferences.Set(Key, string.Join('|', set));
-    }
     static Dictionary<string, bool>? _cache;
 
-    static Dictionary<string, bool> All()
-    {
-        if (_cache != null) return _cache;
-        var json = Preferences.Get(Key, "");
-        try { _cache = string.IsNullOrEmpty(json) ? new() : JsonSerializer.Deserialize<Dictionary<string, bool>>(json) ?? new(); }
-        catch { _cache = new(); }
-        return _cache;
-    }
+    /// <summary>All explicit choices (package name → limited), loaded once and cached.</summary>
+    static Dictionary<string, bool> All() => _cache ??= PrefsJson.Load<Dictionary<string, bool>>(Key);
 
-    static void Save() => Preferences.Set(Key, JsonSerializer.Serialize(All()));
+    static void Save() => PrefsJson.Save(Key, All());
 
-    // null = uživatel nic nevolil
+    /// <summary>The user's explicit choice for a package, or <c>null</c> if the user never chose.</summary>
     public static bool? GetExplicit(string pkg) => All().TryGetValue(pkg, out var v) ? v : null;
 
-    public static void SetLimited(string pkg, bool limited)
-    {
-        All()[pkg] = limited;
-        Save();
-    }
+    /// <summary>Stores an explicit choice for a single package.</summary>
+    public static void SetLimited(string pkg, bool limited) => SetLimited(new[] { pkg }, limited);
 
+    /// <summary>Stores the same explicit choice for several packages (e.g. a whole group) with a single write.</summary>
     public static void SetLimited(IEnumerable<string> pkgs, bool limited)
     {
         foreach (var p in pkgs) All()[p] = limited;
         Save();
     }
 
-    // Skutečný stav: volba uživatele, jinak výchozí podle kategorie
-    public static bool IsLimited(AppUsage app) => GetExplicit(app.Package) ?? app.DefaultLimited;
+    /// <summary>Effective state: the user's choice if any, otherwise <paramref name="defaultLimited"/>.</summary>
+    public static bool IsLimited(string pkg, bool defaultLimited) => GetExplicit(pkg) ?? defaultLimited;
+
+    /// <summary>Effective state of an app from the usage list.</summary>
+    public static bool IsLimited(AppUsage app) => IsLimited(app.Package, app.DefaultLimited);
 }

@@ -51,8 +51,8 @@ FocusApp/
 │   ├── AppPolicy.cs        per-app limit choices and category defaults
 │   ├── GroupStore.cs       custom groups
 │   ├── SetupState.cs       first-run setup flag
-│   ├── IUsageService.cs    abstraction over Android usage / permissions
-│   └── INotificationService.cs
+│   └── PrefsJson.cs        JSON helper over MAUI Preferences
+├── Interface/            IUsageService, INotificationService (platform abstractions)
 ├── Platforms/Android/    Android implementations
 │   ├── UsageService.cs     usage events, app list, icons, categories
 │   ├── BlockerService.cs   accessibility service that blocks apps
@@ -65,6 +65,8 @@ FocusApp/
 ```
 
 The Android-specific code sits behind interfaces, and the rule calculation (`RuleEngine`) works on plain data (usage per package in milliseconds), which keeps the core logic separate from the platform.
+
+See [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) for a detailed description of the components, data flow and storage.
 
 ## Permissions
 

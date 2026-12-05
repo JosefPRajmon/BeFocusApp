@@ -8,6 +8,11 @@ using FocusApp.Services;
 
 namespace FocusApp.Platforms.Android;
 
+/// <summary>
+/// Accessibility service that enforces the budget: when a limited app is in the foreground and the
+/// budget is used up, it presses Home and shows a toast. It only listens to window-state changes
+/// (which app is open) and never reads screen content.
+/// </summary>
 [Service(Label = "@string/service_label",
          Permission = "android.permission.BIND_ACCESSIBILITY_SERVICE",
          Exported = true)]
@@ -15,12 +20,13 @@ namespace FocusApp.Platforms.Android;
 [MetaData("android.accessibilityservice", Resource = "@xml/accessibility_service_config")]
 public class BlockerService : AccessibilityService
 {
+    const int WatchdogMs = 10_000;
+
     Handler? _handler;
-    Java.Lang.IRunnable? _pending;
-    Java.Lang.IRunnable? _tick;
+    Java.Lang.IRunnable? _pending;   // exact timer: fires the moment the budget runs out
+    Java.Lang.IRunnable? _tick;      // watchdog: checks every 10 s while the screen is on
     StatusNotifier? _notifier;
     DateTime _lastNotification = DateTime.MinValue;
-    string? _current;
 
     protected override void OnServiceConnected()
     {
@@ -28,13 +34,22 @@ public class BlockerService : AccessibilityService
         _handler = new Handler(Looper.MainLooper!);
         _notifier = new StatusNotifier();
 
-        // Stálé oznámení se přepočítá každou minutu (a při práci s telefonem ještě častěji, viz OnAccessibilityEvent)
         _tick = new Java.Lang.Runnable(() =>
         {
-            RefreshNotification();
-            _handler?.PostDelayed(_tick, 60_000);
+            Tick();
+            _handler?.PostDelayed(_tick!, WatchdogMs);
         });
         _handler.Post(_tick);
+    }
+
+    bool IsScreenOn() => ((PowerManager?)GetSystemService(PowerService))?.IsInteractive != false;
+
+    void Tick()
+    {
+        if (!IsScreenOn()) return;
+
+        Enforce();
+        if ((DateTime.UtcNow - _lastNotification).TotalSeconds >= 60) RefreshNotification();
     }
 
     public override void OnAccessibilityEvent(AccessibilityEvent? e)
@@ -44,36 +59,53 @@ public class BlockerService : AccessibilityService
         var pkg = e.PackageName?.ToString();
         if (string.IsNullOrEmpty(pkg)) return;
 
-        // Klávesnice a systémové UI nesmí zrušit časovač otevřené aplikace
+        // Keyboards and system UI are not apps the user opened
         if (UsageService.IsOverlay(pkg)) return;
 
-        _current = pkg;
         Evaluate(pkg);
 
         if ((DateTime.UtcNow - _lastNotification).TotalSeconds > 15) RefreshNotification();
     }
 
+    /// <summary>Whether <paramref name="pkg"/> may be blocked at all. Training apps are never blocked.</summary>
+    static bool IsEnforceable(string pkg) =>
+        SetupState.IsComplete
+        && UsageService.IsLimited(pkg)
+        && !RuleStore.TriggerPackages().Contains(pkg);
+
+    /// <summary>Immediate check of the app from an accessibility event (blocks right after it opens).</summary>
     void Evaluate(string pkg)
     {
+        // A foreign window (bubble, system panel...) must not cancel the timer of the app that keeps running
+        if (!IsEnforceable(pkg)) return;
+
+        Apply(RuleEngine.Remaining(UsageService.ComputeTotals(), UsageService.IsLimited), $"event pkg={pkg}");
+    }
+
+    /// <summary>
+    /// Check based on the real foreground app (from usage events). Called by the exact timer and the watchdog.
+    /// </summary>
+    void Enforce()
+    {
+        var (totals, foreground) = UsageService.ComputeState();
+        if (foreground == null || !IsEnforceable(foreground)) return;
+
+        Apply(RuleEngine.Remaining(totals, UsageService.IsLimited), $"enforce fg={foreground}");
+    }
+
+    /// <summary>Blocks now if the budget is used up, otherwise schedules a re-check for when it runs out.</summary>
+    void Apply(TimeSpan remaining, string logContext)
+    {
+        global::Android.Util.Log.Debug("Focus", $"{logContext} remaining={remaining}");
+
+        if (remaining <= TimeSpan.Zero) Block();
+        else Schedule(remaining);
+    }
+
+    void Schedule(TimeSpan remaining)
+    {
         CancelPending();
-
-        if (!SetupState.IsComplete) return; // úvodní nastavení ještě není uložené
-        if (!UsageService.IsLimited(pkg)) return;
-        if (RuleStore.Load().Any(r => r.TriggerPackage == pkg)) return; // trénovací aplikace
-
-        var remaining = RuleEngine.Remaining(UsageService.ComputeTotals(), UsageService.IsLimited);
-        global::Android.Util.Log.Debug("Focus", $"pkg={pkg} remaining={remaining}");
-
-        if (remaining <= TimeSpan.Zero)
-        {
-            Block();
-            return;
-        }
-
-        _pending = new Java.Lang.Runnable(() =>
-        {
-            if (_current == pkg) Evaluate(pkg);
-        });
+        _pending = new Java.Lang.Runnable(Enforce);
         _handler?.PostDelayed(_pending, (long)remaining.TotalMilliseconds + 1000);
     }
 
@@ -81,11 +113,10 @@ public class BlockerService : AccessibilityService
     {
         _lastNotification = DateTime.UtcNow;
 
-        // Při zhasnuté obrazovce oznámení nepřepočítáváme
-        var power = (PowerManager?)GetSystemService(PowerService);
-        if (power is { IsInteractive: false }) return;
+        // Do not recalculate the notification while the screen is off
+        if (!IsScreenOn()) return;
 
-        try { _notifier?.Update(); }
+        try { _notifier?.Refresh(); }
         catch (Exception ex) { global::Android.Util.Log.Warn("Focus", $"Notification: {ex.Message}"); }
     }
 

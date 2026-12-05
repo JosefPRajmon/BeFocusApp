@@ -51,8 +51,8 @@ FocusApp/
 │   ├── AppPolicy.cs        volby omezení u aplikací a výchozí podle kategorie
 │   ├── GroupStore.cs       vlastní skupiny
 │   ├── SetupState.cs       příznak dokončeného úvodního nastavení
-│   ├── IUsageService.cs    abstrakce nad využitím a oprávněními v Androidu
-│   └── INotificationService.cs
+│   └── PrefsJson.cs        pomocník pro JSON v MAUI Preferences
+├── Interface/            IUsageService, INotificationService (abstrakce platformy)
 ├── Platforms/Android/    Implementace pro Android
 │   ├── UsageService.cs     události využití, seznam aplikací, ikony, kategorie
 │   ├── BlockerService.cs   accessibility služba, která blokuje aplikace

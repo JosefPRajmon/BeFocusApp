@@ -1,26 +1,23 @@
-using System.Text.Json;
-
 namespace FocusApp.Services;
 
-// Vlastní zařazení aplikací do skupin (balíček -> název skupiny).
-// Aplikace bez zápisu zůstávají v automatické skupině podle kategorie z Androidu.
+/// <summary>
+/// Custom app groups chosen by the user (package name → group name).
+/// Apps without an entry stay in the automatic group derived from their Android category.
+/// </summary>
 public static class GroupStore
 {
     const string Key = "group_overrides_json";
 
-    public static Dictionary<string, string> LoadAll()
-    {
-        var json = Preferences.Get(Key, "");
-        if (string.IsNullOrEmpty(json)) return new();
-        try { return JsonSerializer.Deserialize<Dictionary<string, string>>(json) ?? new(); }
-        catch { return new(); }
-    }
+    /// <summary>All custom assignments (package name → group name).</summary>
+    public static Dictionary<string, string> LoadAll() => PrefsJson.Load<Dictionary<string, string>>(Key);
 
-    // group == null: vrátit na automatickou skupinu
+    /// <summary>
+    /// Moves an app into a custom group. Passing <c>null</c> or a blank name returns it to its automatic group.
+    /// </summary>
     public static void SetOverride(string pkg, string? group)
     {
         var all = LoadAll();
         if (string.IsNullOrWhiteSpace(group)) all.Remove(pkg); else all[pkg] = group.Trim();
-        Preferences.Set(Key, JsonSerializer.Serialize(all));
+        PrefsJson.Save(Key, all);
     }
 }
