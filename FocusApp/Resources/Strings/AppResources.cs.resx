@@ -132,6 +132,12 @@
   <data name="AccPromptMessage" xml:space="preserve">
     <value>Bez zapnuté služby v Přístupnosti se nic neblokuje.</value>
   </data>
+  <data name="UsagePromptMessage" xml:space="preserve">
+    <value>Bez přístupu k využití aplikace nemůže měřit čas v aplikacích. Otevřít nastavení a povolit ho pro BeFocusApp?</value>
+  </data>
+  <data name="UsagePromptTitle" xml:space="preserve">
+    <value>Chybí přístup k využití</value>
+  </data>
   <data name="Enable" xml:space="preserve">
     <value>Zapnout</value>
   </data>

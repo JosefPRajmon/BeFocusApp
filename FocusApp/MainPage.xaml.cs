@@ -14,8 +14,8 @@ public partial class MainPage : ContentPage
     readonly IUsageService _usage;
     readonly INotificationService _notif;
 
-    /// <summary>The accessibility prompt is shown only once per app run until the service is enabled.</summary>
-    static bool _prompted;
+    /// <summary>Each permission prompt is shown at most once per app run (the buttons stay on the page).</summary>
+    static bool _usagePrompted, _accessibilityPrompted;
 
     /// <summary>Apps currently shown in the list.</summary>
     List<AppUsage> _apps = new();
@@ -31,13 +31,27 @@ public partial class MainPage : ContentPage
     {
         base.OnAppearing();
         LoadData();
+        await PromptMissingPermissionAsync();
+    }
 
-        if (_usage.IsAccessibilityEnabled()) { _prompted = false; return; }
-        if (_prompted) return;
-        _prompted = true;
-        _usage.OpenUsageSettings();
+    /// <summary>
+    /// Asks before opening system settings, and only for a permission that is really missing:
+    /// usage access first, then the accessibility service. Each prompt appears at most once per run.
+    /// </summary>
+    async Task PromptMissingPermissionAsync()
+    {
+        if (!_usage.HasUsagePermission())
+        {
+            if (_usagePrompted) return;
+            _usagePrompted = true;
+            if (await DisplayAlertAsync(Strings.Get("UsagePromptTitle"), Strings.Get("UsagePromptMessage"),
+                    Strings.Get("Enable"), Strings.Get("Later")))
+                _usage.OpenUsageSettings();
+            return;
+        }
 
-        await Task.Delay(2000);
+        if (_usage.IsAccessibilityEnabled() || _accessibilityPrompted) return;
+        _accessibilityPrompted = true;
         if (await DisplayAlertAsync(Strings.Get("AccPromptTitle"), Strings.Get("AccPromptMessage"),
                 Strings.Get("Enable"), Strings.Get("Later")))
             _usage.OpenAccessibilitySettings();

@@ -132,6 +132,12 @@
   <data name="AccPromptMessage" xml:space="preserve">
     <value>Nothing is blocked unless the service is turned on in Accessibility settings.</value>
   </data>
+  <data name="UsagePromptMessage" xml:space="preserve">
+    <value>Without usage access the app cannot measure time in apps. Open the settings and allow it for BeFocusApp?</value>
+  </data>
+  <data name="UsagePromptTitle" xml:space="preserve">
+    <value>Usage access is missing</value>
+  </data>
   <data name="Enable" xml:space="preserve">
     <value>Turn on</value>
   </data>
