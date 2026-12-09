@@ -210,6 +210,12 @@
   <data name="ToastLimitReached" xml:space="preserve">
     <value>Limit used up. Complete your rules to get more time.</value>
   </data>
+  <data name="ToastConflict" xml:space="preserve">
+    <value>A limited app is open together with a training app. Training does not count now, and both apps will be closed in {0} min.</value>
+  </data>
+  <data name="ToastConflictClosed" xml:space="preserve">
+    <value>A limited app was open together with a training app for too long, so both were closed.</value>
+  </data>
   <data name="CatGames" xml:space="preserve">
     <value>Games</value>
   </data>

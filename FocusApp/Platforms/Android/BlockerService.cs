@@ -21,12 +21,15 @@ namespace FocusApp.Platforms.Android;
 public class BlockerService : AccessibilityService
 {
     const int WatchdogMs = 10_000;
+    const long ConflictLimitMs = 5 * 60_000; // how long a limited and a training app may be open together
 
     Handler? _handler;
     Java.Lang.IRunnable? _pending;   // exact timer: fires the moment the budget runs out
     Java.Lang.IRunnable? _tick;      // watchdog: checks every 10 s while the screen is on
     StatusNotifier? _notifier;
     DateTime _lastNotification = DateTime.MinValue;
+    long? _warnedConflict;                      // start of the conflict the user was last warned about
+    DateTime _lastConflictWarning = DateTime.MinValue;
 
     protected override void OnServiceConnected()
     {
@@ -62,7 +65,8 @@ public class BlockerService : AccessibilityService
         // Keyboards and system UI are not apps the user opened
         if (UsageService.IsOverlay(pkg)) return;
 
-        Evaluate(pkg);
+        var state = UsageService.ComputeState();
+        if (!CheckConflict(state)) Evaluate(pkg, state.Totals);
 
         if ((DateTime.UtcNow - _lastNotification).TotalSeconds > 15) RefreshNotification();
     }
@@ -74,12 +78,12 @@ public class BlockerService : AccessibilityService
         && !RuleStore.TriggerPackages().Contains(pkg);
 
     /// <summary>Immediate check of the app from an accessibility event (blocks right after it opens).</summary>
-    void Evaluate(string pkg)
+    void Evaluate(string pkg, Dictionary<string, long> totals)
     {
         // A foreign window (bubble, system panel...) must not cancel the timer of the app that keeps running
         if (!IsEnforceable(pkg)) return;
 
-        Apply(RuleEngine.Remaining(UsageService.ComputeTotals(), UsageService.IsLimited), $"event pkg={pkg}");
+        Apply(RuleEngine.Remaining(totals, UsageService.IsLimited), $"event pkg={pkg}");
     }
 
     /// <summary>
@@ -87,7 +91,10 @@ public class BlockerService : AccessibilityService
     /// </summary>
     void Enforce()
     {
-        var (totals, foreground) = UsageService.ComputeState();
+        var state = UsageService.ComputeState();
+        if (CheckConflict(state)) return;
+
+        var (totals, foreground) = state;
         if (foreground == null || !IsEnforceable(foreground)) return;
 
         Apply(RuleEngine.Remaining(totals, UsageService.IsLimited), $"enforce fg={foreground}");
@@ -126,11 +133,41 @@ public class BlockerService : AccessibilityService
         _pending = null;
     }
 
-    void Block()
+    /// <summary>
+    /// A limited app and a training app are open at the same time (split screen, floating window):
+    /// training does not count, the user is warned about once a minute, and after
+    /// <see cref="ConflictLimitMs"/> both are sent away with Home.
+    /// </summary>
+    /// <returns><c>true</c> when the apps were closed now.</returns>
+    bool CheckConflict(UsageState state)
+    {
+        if (state.ConflictSince is not long since || !SetupState.IsComplete) return false;
+
+        var left = TimeSpan.FromMilliseconds(ConflictLimitMs - (DateTimeOffset.Now.ToUnixTimeMilliseconds() - since));
+        global::Android.Util.Log.Debug("Focus", $"conflict since={since} left={left}");
+
+        if (left <= TimeSpan.Zero)
+        {
+            Block("ToastConflictClosed");
+            return true;
+        }
+
+        if (_warnedConflict != since || DateTime.UtcNow - _lastConflictWarning >= TimeSpan.FromMinutes(1))
+        {
+            _warnedConflict = since;
+            _lastConflictWarning = DateTime.UtcNow;
+            ShowToast(Strings.Get("ToastConflict", (int)Math.Ceiling(left.TotalMinutes)));
+        }
+        return false;
+    }
+
+    void Block(string messageKey = "ToastLimitReached")
     {
         PerformGlobalAction(GlobalAction.Home);
-        Toast.MakeText(this, Strings.Get("ToastLimitReached"), ToastLength.Short)?.Show();
+        ShowToast(Strings.Get(messageKey));
     }
+
+    void ShowToast(string text) => Toast.MakeText(this, text, ToastLength.Long)?.Show();
 
     public override void OnInterrupt() { }
 

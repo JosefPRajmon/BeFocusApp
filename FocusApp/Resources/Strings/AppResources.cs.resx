@@ -210,6 +210,12 @@
   <data name="ToastLimitReached" xml:space="preserve">
     <value>Limit vyčerpán. Splň pravidla pro další čas.</value>
   </data>
+  <data name="ToastConflict" xml:space="preserve">
+    <value>Blokovaná aplikace je otevřená spolu s trénovací. Trénink se teď nepočítá a za {0} min se obě aplikace zavřou.</value>
+  </data>
+  <data name="ToastConflictClosed" xml:space="preserve">
+    <value>Blokovaná aplikace byla otevřená spolu s trénovací příliš dlouho, obě se zavřely.</value>
+  </data>
   <data name="CatGames" xml:space="preserve">
     <value>Hry</value>
   </data>

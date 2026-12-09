@@ -565,6 +565,24 @@ namespace FocusApp.Resources.Strings {
         }
         
         /// <summary>
+        ///   Looks up a localized string similar to A limited app is open together with a training app....
+        /// </summary>
+        internal static string ToastConflict {
+            get {
+                return ResourceManager.GetString("ToastConflict", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to A limited app was open together with a training app for too long....
+        /// </summary>
+        internal static string ToastConflictClosed {
+            get {
+                return ResourceManager.GetString("ToastConflictClosed", resourceCulture);
+            }
+        }
+        
+        /// <summary>
         ///   Vyhledá lokalizovaný řetězec podobný Today.
         /// </summary>
         internal static string Today {

@@ -24,6 +24,7 @@ Trénovací aplikace (ty z pravidel) se do rozpočtu nikdy nepočítají a telef
 - Automatické skupiny podle kategorie a vlastní skupiny se společným přepínačem
 - Pravidla po stupních u každé aplikace ("≥ 15 min → +45 min", "≥ 60 min → +20 min")
 - Blokování přes `AccessibilityService` s časovačem, který otevřenou aplikaci ukončí přesně ve chvíli, kdy rozpočet dojde
+- Blokovaná aplikace otevřená spolu s trénovací (rozdělená obrazovka, plovoucí okno): trénink se nepočítá, zobrazí se upozornění a po 5 minutách se obě aplikace zavřou
 - Stálé oznámení: zbývající minuty, nejbližší pravidlo u každé trénovací aplikace, ťuknutím otevřeš trénovací aplikaci
 - Úvodní nastavení: dokud neprojdeš aplikace a pravidla a nedáš **Uložit a spustit**, nic se neblokuje
 - Zámek nastavení po vyčerpání limitu
@@ -105,6 +106,7 @@ Nebo přes Test Explorer ve Visual Studiu.
 - Android vždy dovolí uživateli vypnout službu přístupnosti nebo odinstalovat aplikaci a aplikace tomu nesmí bránit. Zámek nastavení platí jen uvnitř aplikace.
 - Dokud ti zbývá čas, jde nastavení uvolnit (např. zvýšit rozpočet). Odložení takových změn je v plánu.
 - Kategorie aplikací určují jejich autoři. Hodně aplikací (včetně bank) ji nemá a spadne do "Ostatní". Stačí je jednou zařadit do skupiny ťuknutím.
+- Některé telefony nechají plovoucí okno otevřené i po návratu na plochu. Kontrola se pak opakuje každých 10 s, dokud konflikt trvá.
 - Agresivní správa baterie (Samsung, Xiaomi, …) může zastavit služby na pozadí. Vypni pro aplikaci optimalizaci baterie.
 
 ## Plány

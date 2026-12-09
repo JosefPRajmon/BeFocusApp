@@ -159,4 +159,104 @@ public class UsageCalculatorTests
 
         Assert.Equal(200, totals.Values.Sum());
     }
+
+    // ----- A limited app and a training app open at the same time -----
+
+    static UsageState WithRoles(UsageEvent[] events, long now = 1000) =>
+        UsageCalculator.Compute(events, now, isLimited: p => p is "game" or "browser", isTraining: p => p == "training");
+
+    [Fact]
+    public void TrainingOverLimitedApp_EarnsNothing_AndStartsConflict()
+    {
+        // Browser open, training app opened in a floating window over it
+        var state = WithRoles([Resume("browser", 0), Resume("training", 100)]);
+
+        Assert.Equal(100, Time(state.Totals, "browser"));
+        Assert.Equal(0, Time(state.Totals, "training"));
+        Assert.Equal("training", state.Foreground);
+        Assert.Equal(100, state.ConflictSince);
+    }
+
+    [Fact]
+    public void LimitedAppOverTraining_IsCharged_AndStartsConflict()
+    {
+        var state = WithRoles([Resume("training", 0), Resume("game", 100)]);
+
+        Assert.Equal(100, Time(state.Totals, "training"));
+        Assert.Equal(900, Time(state.Totals, "game"));
+        Assert.Equal("game", state.Foreground);
+        Assert.Equal(100, state.ConflictSince);
+    }
+
+    [Fact]
+    public void ClosingTheLimitedApp_EndsConflict_AndTrainingCountsAgain()
+    {
+        var state = WithRoles([Resume("browser", 0), Resume("training", 100), Pause("browser", 400)]);
+
+        Assert.Equal(100, Time(state.Totals, "browser"));
+        Assert.Equal(600, Time(state.Totals, "training"));
+        Assert.Null(state.ConflictSince);
+    }
+
+    [Fact]
+    public void NewConflict_StartsItsOwnTimer()
+    {
+        var state = WithRoles(
+            [Resume("browser", 0), Resume("training", 100), Pause("browser", 200), Resume("game", 600)]);
+
+        Assert.Equal(600, state.ConflictSince);
+    }
+
+    [Fact]
+    public void ConflictKeepsItsStart_WhenAppsSwitchOnTop()
+    {
+        // Tapping between the two halves of a split screen does not reset the conflict
+        var state = WithRoles([Resume("browser", 0), Resume("training", 100), Resume("browser", 300)]);
+
+        Assert.Equal(100, state.ConflictSince);
+        Assert.Equal(100 + 700, Time(state.Totals, "browser"));
+        Assert.Equal(0, Time(state.Totals, "training"));
+    }
+
+    [Fact]
+    public void TrainingNextToANeutralApp_IsNoConflict()
+    {
+        var state = WithRoles([Resume("maps", 0), Resume("training", 100)]);
+
+        Assert.Null(state.ConflictSince);
+        Assert.Equal(900, Time(state.Totals, "training"));
+    }
+
+    [Fact]
+    public void TrainingAppMarkedLimited_IsTreatedAsTraining()
+    {
+        // The user switched the training app to "limited"; on its own it must not conflict with itself
+        var state = UsageCalculator.Compute(
+            [Resume("training", 0)], now: 1000, isLimited: _ => true, isTraining: p => p == "training");
+
+        Assert.Null(state.ConflictSince);
+        Assert.Equal(1000, Time(state.Totals, "training"));
+    }
+
+    [Fact]
+    public void WithoutRoles_ThereIsNeverAConflict()
+    {
+        var state = UsageCalculator.Compute([Resume("browser", 0), Resume("training", 100)], now: 1000);
+
+        Assert.Null(state.ConflictSince);
+        Assert.Equal(900, Time(state.Totals, "training"));
+    }
+
+    [Fact]
+    public void Roles_AreAskedOncePerPackage()
+    {
+        var asked = new List<string>();
+        UsageCalculator.Compute(
+            [Resume("a", 0), Pause("a", 10), Resume("a", 20), Resume("b", 30), Pause("b", 40)],
+            now: 100,
+            isLimited: p => { asked.Add("L:" + p); return false; },
+            isTraining: p => { asked.Add("T:" + p); return false; });
+
+        Assert.Equal(asked.Distinct().Count(), asked.Count);
+    }
 }

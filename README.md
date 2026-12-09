@@ -24,6 +24,7 @@ Training apps (the ones used in rules) never count against the budget, and phone
 - Automatic grouping by app category plus custom groups with a shared switch
 - Rules with tiers per app ("≥ 15 min → +45 min", "≥ 60 min → +20 min")
 - Blocking through an `AccessibilityService`, with a timer that cuts an open app off exactly when the budget runs out
+- A limited app open together with a training app (split screen, floating window): training does not count, a warning appears and after 5 minutes both apps are closed
 - Persistent notification: minutes remaining, nearest rule per training app, tap to open the training app
 - First-run setup: nothing is blocked until you review the apps and rules and press **Save and start**
 - Settings lock when the limit is used up
@@ -107,6 +108,7 @@ Or use Test Explorer in Visual Studio.
 - Android always lets the user turn off an accessibility service or uninstall an app, and apps may not prevent it. The settings lock only applies inside the app.
 - While you still have time left, settings can be loosened (e.g. a higher budget). Delaying such changes is on the roadmap.
 - App categories are declared by app authors; many apps (including banks) have none and land in "Other". Assign them to a group once by tapping the app.
+- Some phones keep floating windows open after *Home*; the check then repeats every 10 s while the conflict lasts.
 - Aggressive battery management (Samsung, Xiaomi, …) can stop background services; disable battery optimization for the app.
 
 ## Roadmap

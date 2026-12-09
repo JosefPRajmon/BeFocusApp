@@ -89,6 +89,10 @@ windows; an app moved to a small window is often never paused), so at any moment
 accrues time: the most recently resumed app that is still resumed. When it pauses, time goes back to
 the previously resumed app that is still open. That app is also reported as the foreground app.
 
+While a limited app and a training app are open at the same time (e.g. a browser with a training app
+in a floating window over it), the training app earns nothing; the limited app is still charged when it
+is on top. `UsageCalculator` reports since when this *conflict* has lasted.
+
 ## Blocking (`BlockerService`)
 
 The service combines three triggers so that an app is cut off promptly and reliably:
@@ -100,6 +104,10 @@ The service combines three triggers so that an app is cut off promptly and relia
    (+1 s).
 3. **Watchdog**: every 10 s while the screen is on, the real foreground app (from usage events) is
    checked. This covers missed events.
+
+**Conflict:** when a limited app and a training app are open together, the service shows a toast about
+once a minute (training does not count, minutes until closing). After 5 minutes it performs *Home*,
+which sends both apps away.
 
 When the budget is used up, the service performs the global *Home* action and shows a toast.
 Training apps and system-exempt apps are never blocked, and nothing is blocked before the first-run
