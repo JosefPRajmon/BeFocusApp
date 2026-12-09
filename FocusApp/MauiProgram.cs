@@ -10,7 +10,7 @@ namespace FocusApp
             var builder = MauiApp.CreateBuilder();
             builder
                 .UseMauiApp<App>()
-                .UseAndroidInAppUpdates()
+                .UseAndroidInAppUpdates(ConfigureUpdates)
                 .UseInAppReviews()
                 .ConfigureFonts(fonts =>
                 {
@@ -28,6 +28,19 @@ namespace FocusApp
 #endif
 
             return builder.Build();
+        }
+
+        /// <summary>
+        /// Every Google Play update is immediate (full-screen, the app cannot be used before it is installed):
+        /// updates without a priority have priority 0, so the threshold 0 applies to all of them.
+        /// If the user cancels the update, the app closes; it asks again on the next start.
+        /// </summary>
+        static void ConfigureUpdates(AndroidInAppUpdatesOptions options)
+        {
+            options.ImmediateUpdatePriority = 0;
+#if ANDROID
+            options.UpdateCancelledAction = () => Platform.CurrentActivity?.FinishAffinity();
+#endif
         }
     }
 }
