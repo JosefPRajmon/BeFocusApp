@@ -210,6 +210,15 @@
   <data name="ToastLimitReached" xml:space="preserve">
     <value>Limit used up. Complete your rules to get more time.</value>
   </data>
+  <data name="ToastSettingsLocked" xml:space="preserve">
+    <value>Settings are locked until you earn more time.</value>
+  </data>
+  <data name="SettingsLockHint" xml:space="preserve">
+    <value>While your time is used up, system Settings (including all sub-pages), Google Play, Galaxy Store and uninstalling apps are blocked, so the blocker cannot be turned off. Restarting the phone in safe mode still turns it off.</value>
+  </data>
+  <data name="SettingsLockLabel" xml:space="preserve">
+    <value>Block Settings and app stores when time runs out</value>
+  </data>
   <data name="ToastConflict" xml:space="preserve">
     <value>A limited app is open together with a training app. Training does not count now, and both apps will be closed in {0} min.</value>
   </data>

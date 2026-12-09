@@ -565,6 +565,33 @@ namespace FocusApp.Resources.Strings {
         }
         
         /// <summary>
+        ///   Looks up a localized string for ToastSettingsLocked.
+        /// </summary>
+        internal static string ToastSettingsLocked {
+            get {
+                return ResourceManager.GetString("ToastSettingsLocked", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string for SettingsLockHint.
+        /// </summary>
+        internal static string SettingsLockHint {
+            get {
+                return ResourceManager.GetString("SettingsLockHint", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string for SettingsLockLabel.
+        /// </summary>
+        internal static string SettingsLockLabel {
+            get {
+                return ResourceManager.GetString("SettingsLockLabel", resourceCulture);
+            }
+        }
+        
+        /// <summary>
         ///   Looks up a localized string similar to A limited app is open together with a training app....
         /// </summary>
         internal static string ToastConflict {

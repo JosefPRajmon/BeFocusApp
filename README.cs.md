@@ -28,6 +28,7 @@ Trénovací aplikace (ty z pravidel) se do rozpočtu nikdy nepočítají a telef
 - Stálé oznámení: zbývající minuty, nejbližší pravidlo u každé trénovací aplikace, ťuknutím otevřeš trénovací aplikaci
 - Úvodní nastavení: dokud neprojdeš aplikace a pravidla a nedáš **Uložit a spustit**, nic se neblokuje
 - Zámek nastavení po vyčerpání limitu
+- Volitelně: blokování systémového Nastavení, Obchodu Play, Galaxy Store a odinstalace po vyčerpání limitu (přepínač na stránce pravidel)
 - Angličtina a čeština podle jazyka telefonu
 
 ## Technologie
@@ -103,7 +104,7 @@ Nebo přes Test Explorer ve Visual Studiu.
 
 ## Známá omezení
 
-- Android vždy dovolí uživateli vypnout službu přístupnosti nebo odinstalovat aplikaci a aplikace tomu nesmí bránit. Zámek nastavení platí jen uvnitř aplikace.
+- Android vždy dovolí uživateli vypnout službu přístupnosti nebo odinstalovat aplikaci a aplikace tomu nesmí bránit. Zámek nastavení platí jen uvnitř aplikace. S volitelným zámkem Nastavení jsou běžné cesty po vyčerpání limitu zablokované, restart do nouzového režimu službu ale vypne i tak.
 - Dokud ti zbývá čas, jde nastavení uvolnit (např. zvýšit rozpočet). Odložení takových změn je v plánu.
 - Kategorie aplikací určují jejich autoři. Hodně aplikací (včetně bank) ji nemá a spadne do "Ostatní". Stačí je jednou zařadit do skupiny ťuknutím.
 - Některé telefony nechají plovoucí okno otevřené i po návratu na plochu. Kontrola se pak opakuje každých 10 s, dokud konflikt trvá.

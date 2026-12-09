@@ -66,6 +66,7 @@ public class BlockerService : AccessibilityService
         if (UsageService.IsOverlay(pkg)) return;
 
         var state = UsageService.ComputeState();
+        if (GuardSettings(pkg, state.Totals)) return;
         if (!CheckConflict(state)) Evaluate(pkg, state.Totals);
 
         if ((DateTime.UtcNow - _lastNotification).TotalSeconds > 15) RefreshNotification();
@@ -95,6 +96,7 @@ public class BlockerService : AccessibilityService
         if (CheckConflict(state)) return;
 
         var (totals, foreground) = state;
+        if (foreground != null && GuardSettings(foreground, totals)) return;
         if (foreground == null || !IsEnforceable(foreground)) return;
 
         Apply(RuleEngine.Remaining(totals, UsageService.IsLimited), $"enforce fg={foreground}");
@@ -131,6 +133,21 @@ public class BlockerService : AccessibilityService
     {
         if (_pending != null) _handler?.RemoveCallbacks(_pending);
         _pending = null;
+    }
+
+    /// <summary>
+    /// Optional protection (<see cref="SettingsLock"/>): while the budget is used up, Settings, app stores
+    /// and the uninstall dialog are sent away, so the blocker cannot be switched off.
+    /// </summary>
+    /// <returns><c>true</c> when <paramref name="pkg"/> was blocked now.</returns>
+    bool GuardSettings(string pkg, Dictionary<string, long> totals)
+    {
+        if (!SettingsLock.Enabled || !SettingsLock.IsProtected(pkg)) return false;
+        if (!SettingsLock.ShouldBlock(pkg, RuleEngine.Remaining(totals, UsageService.IsLimited))) return false;
+
+        global::Android.Util.Log.Debug("Focus", $"settings lock pkg={pkg}");
+        Block("ToastSettingsLocked");
+        return true;
     }
 
     /// <summary>

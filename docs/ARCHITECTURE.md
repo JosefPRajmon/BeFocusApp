@@ -49,6 +49,7 @@ see the [README](../README.md).
 | `AppPolicy` | The user's explicit *limited / not limited* choice per app, with fallback to the category default. Cached in memory. |
 | `GroupStore` | Custom group assignment (package → group name). |
 | `SetupState` | Whether the first-run setup is finished. Before that nothing is blocked or locked. |
+| `SettingsLock` | Optional switch: while the budget is used up, Settings (incl. all sub-pages), Google Play, Galaxy Store and the uninstall dialog are blocked, so the blocker cannot be turned off. |
 | `AppStorage` | The single gateway to MAUI `Preferences`: plain values and JSON with a safe fallback. Tests replace its backing store with an in-memory one. |
 | `UsageCalculator` | Turns resume/pause events into foreground time per app and finds the foreground app. |
 | `AppCategories` | Maps Android category codes to group keys and decides which categories are limited by default. |
@@ -110,6 +111,10 @@ once a minute (training does not count, minutes until closing). After 5 minutes 
 which sends both apps away.
 
 When the budget is used up, the service performs the global *Home* action and shows a toast.
+**Settings lock (optional):** with `SettingsLock` switched on, the same check sends away Settings, app
+stores and the uninstall dialog while the budget is used up (both on the accessibility event and in the
+watchdog). Pages cannot be told apart without reading screen content, so the whole package is blocked.
+
 Training apps and system-exempt apps are never blocked, and nothing is blocked before the first-run
 setup is finished.
 
@@ -134,6 +139,7 @@ All data is stored on the device in MAUI `Preferences`:
 | `exempt_packages` | JSON object package → limited (bool). The key name is historical. | `AppPolicy` |
 | `group_overrides_json` | JSON object package → custom group name | `GroupStore` |
 | `setup_complete` | bool | `SetupState` |
+| `block_settings_when_locked` | bool, optional Settings lock | `SettingsLock` |
 
 ## Localization
 
