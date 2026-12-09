@@ -225,10 +225,11 @@ public class UsageService : IUsageService
     public static Dictionary<string, long> ComputeTotals() => ComputeState().Totals;
 
     /// <summary>
-    /// Replays today's usage events. <c>Totals</c> = foreground time per package in ms;
-    /// <c>Foreground</c> = the app currently in the foreground (<c>null</c> e.g. while the screen is off).
+    /// Replays today's usage events. <c>Totals</c> = counted time per package in ms;
+    /// <c>Foreground</c> = the app currently on top (<c>null</c> e.g. while the screen is off);
+    /// <c>ConflictSince</c> = since when a limited and a training app are open together (see <see cref="UsageCalculator"/>).
     /// </summary>
-    public static (Dictionary<string, long> Totals, string? Foreground) ComputeState()
+    public static UsageState ComputeState()
     {
         var usm = (UsageStatsManager)Ctx.GetSystemService(Context.UsageStatsService)!;
 
@@ -236,9 +237,10 @@ public class UsageService : IUsageService
         var start = new DateTimeOffset(DateTime.Today).ToUnixTimeMilliseconds();
 
         var events = usm.QueryEvents(start, now);
-        if (events == null) return (new(), null);
+        if (events == null) return new UsageState(new(), null, null);
 
-        return UsageCalculator.Compute(ReadEvents(events), now);
+        var training = RuleStore.TriggerPackages();
+        return UsageCalculator.Compute(ReadEvents(events), now, IsLimited, training.Contains);
     }
 
     /// <summary>Converts Android usage events to <see cref="UsageEvent"/>; only resume/pause events matter.</summary>

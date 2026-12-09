@@ -132,6 +132,12 @@
   <data name="AccPromptMessage" xml:space="preserve">
     <value>Nothing is blocked unless the service is turned on in Accessibility settings.</value>
   </data>
+  <data name="UsagePromptMessage" xml:space="preserve">
+    <value>Without usage access the app cannot measure time in apps. Open the settings and allow it for BeFocusApp?</value>
+  </data>
+  <data name="UsagePromptTitle" xml:space="preserve">
+    <value>Usage access is missing</value>
+  </data>
   <data name="Enable" xml:space="preserve">
     <value>Turn on</value>
   </data>
@@ -209,6 +215,21 @@
   </data>
   <data name="ToastLimitReached" xml:space="preserve">
     <value>Limit used up. Complete your rules to get more time.</value>
+  </data>
+  <data name="ToastSettingsLocked" xml:space="preserve">
+    <value>Settings are locked until you earn more time.</value>
+  </data>
+  <data name="SettingsLockHint" xml:space="preserve">
+    <value>While your time is used up, system Settings (including all sub-pages), Google Play, Galaxy Store and uninstalling apps are blocked, so the blocker cannot be turned off. Restarting the phone in safe mode still turns it off.</value>
+  </data>
+  <data name="SettingsLockLabel" xml:space="preserve">
+    <value>Block Settings and app stores when time runs out</value>
+  </data>
+  <data name="ToastConflict" xml:space="preserve">
+    <value>A limited app is open together with a training app. Training does not count now, and both apps will be closed in {0} min.</value>
+  </data>
+  <data name="ToastConflictClosed" xml:space="preserve">
+    <value>A limited app was open together with a training app for too long, so both were closed.</value>
   </data>
   <data name="CatGames" xml:space="preserve">
     <value>Games</value>

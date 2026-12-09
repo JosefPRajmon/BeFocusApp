@@ -20,6 +20,7 @@ public partial class RulesPage : ContentPage
         _usage = usage;
         AppPicker.ItemsSource = usage.GetTodayUsage().OrderBy(a => a.Name).ToList();
         BaseEntry.Text = RuleStore.BaseMinutes.ToString();
+        SettingsLockSwitch.IsToggled = SettingsLock.Enabled;
         Reload();
     }
 
@@ -69,6 +70,17 @@ public partial class RulesPage : ContentPage
             RuleStore.BaseMinutes = m;
             Reload();
         }
+    }
+
+    void OnSettingsLockToggled(object? s, ToggledEventArgs e)
+    {
+        // While locked the switch cannot be changed (it must not be possible to turn the protection off)
+        if (_locked)
+        {
+            if (SettingsLockSwitch.IsToggled != SettingsLock.Enabled) SettingsLockSwitch.IsToggled = SettingsLock.Enabled;
+            return;
+        }
+        SettingsLock.Enabled = e.Value;
     }
 
     async void OnAddClicked(object? s, EventArgs e)

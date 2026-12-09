@@ -49,6 +49,7 @@ see the [README](../README.md).
 | `AppPolicy` | The user's explicit *limited / not limited* choice per app, with fallback to the category default. Cached in memory. |
 | `GroupStore` | Custom group assignment (package → group name). |
 | `SetupState` | Whether the first-run setup is finished. Before that nothing is blocked or locked. |
+| `SettingsLock` | Optional switch: while the budget is used up, Settings (incl. all sub-pages), Google Play, Galaxy Store and the uninstall dialog are blocked, so the blocker cannot be turned off. |
 | `AppStorage` | The single gateway to MAUI `Preferences`: plain values and JSON with a safe fallback. Tests replace its backing store with an in-memory one. |
 | `UsageCalculator` | Turns resume/pause events into foreground time per app and finds the foreground app. |
 | `AppCategories` | Maps Android category codes to group keys and decides which categories are limited by default. |
@@ -83,9 +84,15 @@ An app counts as **limited** (`UsageService.IsLimited`) when it:
 3. is limited by the user's choice in `AppPolicy`, or — if the user never chose — its category is
    *Games* or *Social*.
 
-Today's usage (`UsageService.ComputeState` → `UsageCalculator.Compute`) is computed by replaying `UsageEvents` since midnight and
-summing the intervals between `ActivityResumed` and `ActivityPaused`. Apps still resumed at the end
-are counted up to *now*; the most recently resumed one is reported as the foreground app.
+Today's usage (`UsageService.ComputeState` → `UsageCalculator.Compute`) is computed by replaying
+`UsageEvents` since midnight. Several apps can be resumed at once (split screen, pop-up or minimized
+windows; an app moved to a small window is often never paused), so at any moment only **one** app
+accrues time: the most recently resumed app that is still resumed. When it pauses, time goes back to
+the previously resumed app that is still open. That app is also reported as the foreground app.
+
+While a limited app and a training app are open at the same time (e.g. a browser with a training app
+in a floating window over it), the training app earns nothing; the limited app is still charged when it
+is on top. `UsageCalculator` reports since when this *conflict* has lasted.
 
 ## Blocking (`BlockerService`)
 
@@ -99,7 +106,15 @@ The service combines three triggers so that an app is cut off promptly and relia
 3. **Watchdog**: every 10 s while the screen is on, the real foreground app (from usage events) is
    checked. This covers missed events.
 
+**Conflict:** when a limited app and a training app are open together, the service shows a toast about
+once a minute (training does not count, minutes until closing). After 5 minutes it performs *Home*,
+which sends both apps away.
+
 When the budget is used up, the service performs the global *Home* action and shows a toast.
+**Settings lock (optional):** with `SettingsLock` switched on, the same check sends away Settings, app
+stores and the uninstall dialog while the budget is used up (both on the accessibility event and in the
+watchdog). Pages cannot be told apart without reading screen content, so the whole package is blocked.
+
 Training apps and system-exempt apps are never blocked, and nothing is blocked before the first-run
 setup is finished.
 
@@ -124,6 +139,7 @@ All data is stored on the device in MAUI `Preferences`:
 | `exempt_packages` | JSON object package → limited (bool). The key name is historical. | `AppPolicy` |
 | `group_overrides_json` | JSON object package → custom group name | `GroupStore` |
 | `setup_complete` | bool | `SetupState` |
+| `block_settings_when_locked` | bool, optional Settings lock | `SettingsLock` |
 
 ## Localization
 

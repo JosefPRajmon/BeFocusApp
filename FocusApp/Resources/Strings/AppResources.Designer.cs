@@ -70,6 +70,24 @@ namespace FocusApp.Resources.Strings {
         }
         
         /// <summary>
+        ///   Looks up a localized string for UsagePromptMessage.
+        /// </summary>
+        internal static string UsagePromptMessage {
+            get {
+                return ResourceManager.GetString("UsagePromptMessage", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string for UsagePromptTitle.
+        /// </summary>
+        internal static string UsagePromptTitle {
+            get {
+                return ResourceManager.GetString("UsagePromptTitle", resourceCulture);
+            }
+        }
+        
+        /// <summary>
         ///   Vyhledá lokalizovaný řetězec podobný Blocking is off.
         /// </summary>
         internal static string AccPromptTitle {
@@ -561,6 +579,51 @@ namespace FocusApp.Resources.Strings {
         internal static string ToastLimitReached {
             get {
                 return ResourceManager.GetString("ToastLimitReached", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string for ToastSettingsLocked.
+        /// </summary>
+        internal static string ToastSettingsLocked {
+            get {
+                return ResourceManager.GetString("ToastSettingsLocked", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string for SettingsLockHint.
+        /// </summary>
+        internal static string SettingsLockHint {
+            get {
+                return ResourceManager.GetString("SettingsLockHint", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string for SettingsLockLabel.
+        /// </summary>
+        internal static string SettingsLockLabel {
+            get {
+                return ResourceManager.GetString("SettingsLockLabel", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to A limited app is open together with a training app....
+        /// </summary>
+        internal static string ToastConflict {
+            get {
+                return ResourceManager.GetString("ToastConflict", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to A limited app was open together with a training app for too long....
+        /// </summary>
+        internal static string ToastConflictClosed {
+            get {
+                return ResourceManager.GetString("ToastConflictClosed", resourceCulture);
             }
         }
         

@@ -24,9 +24,11 @@ Training apps (the ones used in rules) never count against the budget, and phone
 - Automatic grouping by app category plus custom groups with a shared switch
 - Rules with tiers per app ("≥ 15 min → +45 min", "≥ 60 min → +20 min")
 - Blocking through an `AccessibilityService`, with a timer that cuts an open app off exactly when the budget runs out
+- A limited app open together with a training app (split screen, floating window): training does not count, a warning appears and after 5 minutes both apps are closed
 - Persistent notification: minutes remaining, nearest rule per training app, tap to open the training app
 - First-run setup: nothing is blocked until you review the apps and rules and press **Save and start**
 - Settings lock when the limit is used up
+- Optional: block system Settings, Google Play, Galaxy Store and uninstalling while the limit is used up (switch on the rules page)
 - English and Czech, selected automatically from the device language
 
 ## Tech
@@ -34,7 +36,7 @@ Training apps (the ones used in rules) never count against the budget, and phone
 | Area | Choice |
 | --- | --- |
 | Framework | .NET MAUI (`net10.0-android`), C# |
-| Usage data | `UsageStatsManager.QueryEvents` (summing `ActivityResumed` / `ActivityPaused`) |
+| Usage data | `UsageStatsManager.QueryEvents` (`ActivityResumed` / `ActivityPaused`, time goes only to the app in use) |
 | Blocking | `AccessibilityService` (`TYPE_WINDOW_STATE_CHANGED`) |
 | Storage | MAUI `Preferences` (JSON for rules, groups and per-app choices) |
 | Notification | Platform `Notification.Builder`, no extra NuGet packages |
@@ -104,9 +106,10 @@ Or use Test Explorer in Visual Studio.
 
 ## Known limitations
 
-- Android always lets the user turn off an accessibility service or uninstall an app, and apps may not prevent it. The settings lock only applies inside the app.
+- Android always lets the user turn off an accessibility service or uninstall an app, and apps may not prevent it. The settings lock only applies inside the app. With the optional Settings lock the usual ways are blocked while the limit is used up, but restarting in safe mode still turns the service off.
 - While you still have time left, settings can be loosened (e.g. a higher budget). Delaying such changes is on the roadmap.
 - App categories are declared by app authors; many apps (including banks) have none and land in "Other". Assign them to a group once by tapping the app.
+- Some phones keep floating windows open after *Home*; the check then repeats every 10 s while the conflict lasts.
 - Aggressive battery management (Samsung, Xiaomi, …) can stop background services; disable battery optimization for the app.
 
 ## Roadmap

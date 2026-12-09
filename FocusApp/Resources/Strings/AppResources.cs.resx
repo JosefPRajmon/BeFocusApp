@@ -132,6 +132,12 @@
   <data name="AccPromptMessage" xml:space="preserve">
     <value>Bez zapnuté služby v Přístupnosti se nic neblokuje.</value>
   </data>
+  <data name="UsagePromptMessage" xml:space="preserve">
+    <value>Bez přístupu k využití aplikace nemůže měřit čas v aplikacích. Otevřít nastavení a povolit ho pro BeFocusApp?</value>
+  </data>
+  <data name="UsagePromptTitle" xml:space="preserve">
+    <value>Chybí přístup k využití</value>
+  </data>
   <data name="Enable" xml:space="preserve">
     <value>Zapnout</value>
   </data>
@@ -209,6 +215,21 @@
   </data>
   <data name="ToastLimitReached" xml:space="preserve">
     <value>Limit vyčerpán. Splň pravidla pro další čas.</value>
+  </data>
+  <data name="ToastSettingsLocked" xml:space="preserve">
+    <value>Nastavení je zamčené, dokud nezískáš další čas.</value>
+  </data>
+  <data name="SettingsLockHint" xml:space="preserve">
+    <value>Když máš vyčerpaný čas, zablokuje se systémové Nastavení (včetně všech podstránek), Obchod Play, Galaxy Store a odinstalace aplikací, takže blokování nejde vypnout. Restart telefonu do nouzového režimu ho ale vypne i tak.</value>
+  </data>
+  <data name="SettingsLockLabel" xml:space="preserve">
+    <value>Blokovat Nastavení a obchody, když dojde čas</value>
+  </data>
+  <data name="ToastConflict" xml:space="preserve">
+    <value>Blokovaná aplikace je otevřená spolu s trénovací. Trénink se teď nepočítá a za {0} min se obě aplikace zavřou.</value>
+  </data>
+  <data name="ToastConflictClosed" xml:space="preserve">
+    <value>Blokovaná aplikace byla otevřená spolu s trénovací příliš dlouho, obě se zavřely.</value>
   </data>
   <data name="CatGames" xml:space="preserve">
     <value>Hry</value>
