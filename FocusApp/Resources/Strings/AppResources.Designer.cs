@@ -70,6 +70,24 @@ namespace FocusApp.Resources.Strings {
         }
         
         /// <summary>
+        ///   Looks up a localized string for UsagePromptMessage.
+        /// </summary>
+        internal static string UsagePromptMessage {
+            get {
+                return ResourceManager.GetString("UsagePromptMessage", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string for UsagePromptTitle.
+        /// </summary>
+        internal static string UsagePromptTitle {
+            get {
+                return ResourceManager.GetString("UsagePromptTitle", resourceCulture);
+            }
+        }
+        
+        /// <summary>
         ///   Vyhledá lokalizovaný řetězec podobný Blocking is off.
         /// </summary>
         internal static string AccPromptTitle {
