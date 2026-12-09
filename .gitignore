@@ -361,3 +361,6 @@ MigrationBackup/
 
 # Fody - auto-generated XML schema
 FodyWeavers.xsd
+# Google Play service-account keys (never commit)
+*service-account*.json
+play-key*.json
